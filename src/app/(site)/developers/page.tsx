@@ -12,7 +12,7 @@ export default async function Page() {
   const base = brand.siteUrl;
   const proofs = WEB3_ENABLED
     ? await prisma.proof.findMany({
-        where: { kind: { in: ["market-data", "roadmap-tally"] } },
+        where: { kind: { in: ["market-data", "roadmap-tally"] }, txHash: { not: null } },
         orderBy: { createdAt: "desc" },
         take: 6,
         select: { hash: true, kind: true, refId: true, txHash: true, createdAt: true },
@@ -34,7 +34,7 @@ export default async function Page() {
         <div className="card p-5">
           <h2 className="font-semibold">2. Verifiable by design</h2>
           <p className="mt-2 text-sm text-muted">Each day’s reference data is hashed (SHA-256) and the hash written to NEAR, a public blockchain. Altering a figure afterwards would break the hash — anyone can check.</p>
-          <p className="mt-3 text-sm"><a href="#verify" className="text-brand hover:underline">How to verify →</a></p>
+          {WEB3_ENABLED && <p className="mt-3 text-sm"><a href="#verify" className="text-brand hover:underline">How to verify →</a></p>}
         </div>
         <div className="card p-5">
           <h2 className="font-semibold">3. Community-governed</h2>
