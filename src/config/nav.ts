@@ -53,6 +53,7 @@ export const RESOURCES: NavItem[] = [
   { href: "/videos", label: "Videos", desc: "Walkthroughs and tutorials" },
   { href: "/reference", label: "Reference", desc: "Indicator glossary, fees and market hours" },
   { href: "/data", label: "Open data", desc: "Free LASI, T-bill and BoZ data feed and chart widgets" },
+  { href: "/developers", label: "Developers", desc: "Build on open, verifiable Zambian market data" },
   { href: "/roadmap", label: "Roadmap", desc: "Vote on what we build next" },
   { href: "/about", label: "About us" },
   { href: "/contact", label: "Contact" },
