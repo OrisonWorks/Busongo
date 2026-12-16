@@ -74,8 +74,8 @@ export async function anchorSeriesProofs() {
 export async function anchorMarketData() {
   if (!WEB3_ENABLED) return { skipped: "web3 disabled" };
   const payload = await marketDataPayload();
-  if (!payload) return { skipped: "no LASI data" };
-  const p = await createProof({ kind: "market-data", refId: payload.date, payload });
   const per = await anchorSeriesProofs();
+  if (!payload) return { skipped: "no LASI data", seriesProofs: per.series };
+  const p = await createProof({ kind: "market-data", refId: payload.date, payload });
   return { date: payload.date, hash: p.hash, txHash: p.txHash, seriesProofs: per.series };
 }

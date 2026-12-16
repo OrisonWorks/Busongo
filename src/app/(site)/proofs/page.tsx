@@ -19,12 +19,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
     return <div className="mx-auto max-w-3xl px-4 py-16"><h1 className="text-3xl font-bold">Proof history</h1><p className="mt-3 text-muted">The Busongo Ledger is not enabled in this deployment.</p></div>;
   }
   const { kind } = await searchParams;
-  const kinds = ["series", "market-data", "roadmap-tally", "backtest", "strategy"];
+  // Only platform reference data is listed publicly. User backtest/strategy proofs stay verify-by-link: their owners share the hash, and listing them here would disclose private trading rules and results.
+  const kinds = ["series", "market-data", "roadmap-tally"];
   const proofs = await prisma.proof.findMany({
     where: kind && kinds.includes(kind) ? { kind } : { kind: { in: kinds } },
     orderBy: { createdAt: "desc" },
     take: 100,
-    select: { hash: true, kind: true, refId: true, txHash: true, createdAt: true },
+    select: { hash: true, kind: true, refId: true, txHash: true, createdAt: true, anchoredAt: true },
   });
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-16">
@@ -44,7 +45,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
               <tr key={p.hash} className="border-t border-line">
                 <td className="p-3">{LABELS[p.kind] ?? p.kind}</td>
                 <td className="p-3 font-mono text-xs text-muted">{p.refId ?? "—"}</td>
-                <td className="p-3 text-muted">{fmtDate(p.createdAt)}</td>
+                <td className="p-3 text-muted">{fmtDate(p.anchoredAt ?? p.createdAt)}</td>
                 <td className="p-3">{p.txHash ? <span className="text-up">on-chain</span> : <span className="text-muted">pending</span>}</td>
                 <td className="p-3"><Link className="text-brand hover:underline" href={`/verify/${p.hash}`}>Open →</Link></td>
               </tr>
