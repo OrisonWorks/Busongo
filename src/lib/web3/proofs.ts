@@ -48,10 +48,34 @@ export async function anchorRoadmapTally() {
   return { date: payload.date, hash: p.hash, txHash: p.txHash };
 }
 
+/** Per-series proofs: each reference figure gets its own small verifiable record, keyed series:date. */
+export async function anchorSeriesProofs() {
+  if (!WEB3_ENABLED) return { skipped: "web3 disabled", series: 0 };
+  const [lasi, curve, m] = await Promise.all([getIndex("LASI"), yieldCurve(), latestMacro()]);
+  const items: { series: string; date: string; data: Record<string, number | string | null> }[] = [];
+  const last = lasi.at(-1);
+  if (last) items.push({ series: "lasi", date: last.date, data: { value: last.value, pctChange: last.pctChange } });
+  for (const c of curve) items.push({ series: c.kind === "T-bill" ? "tbills" : "bonds", date: c.date, data: { tenor: c.tenor, yield: c.yield } });
+  for (const [series, key] of [["usdzmw", "USDZMW"], ["policy-rate", "MPR"], ["inflation", "INFLATION"]] as const) {
+    const r = m[key];
+    if (r) items.push({ series, date: r.date, data: { value: r.value } });
+  }
+  let series = 0;
+  const hashes: string[] = [];
+  for (const it of items) {
+    const payload = { v: 1, app: "busongo", kind: "series", series: it.series, date: it.date, data: it.data };
+    const p = await createProof({ kind: "series", refId: `${it.series}:${it.date}`, payload });
+    series++;
+    hashes.push(p.hash);
+  }
+  return { series, hashes };
+}
+
 export async function anchorMarketData() {
   if (!WEB3_ENABLED) return { skipped: "web3 disabled" };
   const payload = await marketDataPayload();
   if (!payload) return { skipped: "no LASI data" };
   const p = await createProof({ kind: "market-data", refId: payload.date, payload });
-  return { date: payload.date, hash: p.hash, txHash: p.txHash };
+  const per = await anchorSeriesProofs();
+  return { date: payload.date, hash: p.hash, txHash: p.txHash, seriesProofs: per.series };
 }
