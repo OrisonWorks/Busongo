@@ -1,4 +1,5 @@
 import "server-only";
+import crypto from "node:crypto";
 import type { BacktestRun, Prisma, Strategy } from "@prisma/client";
 import { prisma } from "../db";
 import { getIndex, getMacro, latestMacro } from "../market";
@@ -35,10 +36,24 @@ export async function createProof(o: { userId?: string | null; kind: string; ref
   return p;
 }
 
-/** Current vote totals for every roadmap item, in a stable order so identical totals hash identically. */
+/** Current vote totals plus every individual vote, in a stable order so identical content hashes identically.
+ *  Including the votes makes the tally independently replayable: anyone can recount the anchored payload and check the arithmetic.
+ *  Voters appear as their public handle, or as a one-way hash of their user id when their profile is private. */
 export async function roadmapTallyPayload() {
-  const items = await prisma.roadmapItem.findMany({ orderBy: { slug: "asc" }, select: { slug: true, title: true, status: true, _count: { select: { votes: true } } } });
-  return { v: 1, app: "busongo", kind: "roadmap-tally", date: new Date().toISOString().slice(0, 10), items: items.map((i) => ({ slug: i.slug, title: i.title, status: i.status, votes: i._count.votes })) };
+  const items = await prisma.roadmapItem.findMany({
+    orderBy: { slug: "asc" },
+    select: { slug: true, title: true, status: true, _count: { select: { votes: true } }, votes: { orderBy: { createdAt: "asc" }, select: { createdAt: true, user: { select: { id: true, handle: true, profilePublic: true } } } } },
+  });
+  return {
+    v: 2, app: "busongo", kind: "roadmap-tally", date: new Date().toISOString().slice(0, 10),
+    items: items.map((i) => ({
+      slug: i.slug, title: i.title, status: i.status, votes: i._count.votes,
+      ballot: i.votes.map((v) => ({
+        voter: v.user.profilePublic && v.user.handle ? `@${v.user.handle}` : `anon-${crypto.createHash("sha256").update(v.user.id).digest("hex").slice(0, 12)}`,
+        at: v.createdAt.toISOString(),
+      })),
+    })),
+  };
 }
 
 export async function anchorRoadmapTally() {

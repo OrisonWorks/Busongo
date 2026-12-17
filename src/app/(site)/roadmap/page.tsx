@@ -24,7 +24,7 @@ export default async function Page() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <PageHeader title="Roadmap" subtitle="Vote for the features you want next. One vote per feature per account; you can take a vote back while voting is open." />
-      {WEB3_ENABLED && <p className="-mt-2 mb-4 text-sm text-muted">Vote totals are recorded on the Busongo Ledger every day so they can&apos;t be quietly changed.{tally && <> Latest record: <Link className="text-brand" href={`/verify/${tally.hash}`}>{fmtDate(tally.createdAt)}{tally.txHash ? " ✓" : ""}</Link>.</>}</p>}
+      {WEB3_ENABLED && <p className="-mt-2 mb-4 text-sm text-muted">Vote totals are recorded on the Busongo Ledger every day so they can&apos;t be quietly changed — every individual vote is in the record (public voters by handle, private voters anonymized), so you can recount the tally yourself.{tally && <> Latest record: <Link className="text-brand" href={`/verify/${tally.hash}`}>{fmtDate(tally.createdAt)}{tally.txHash ? " ✓" : ""}</Link>.</>}</p>}
       <Card>
         {items.length ? <ul className="divide-y divide-border">
           {items.map((i) => {
