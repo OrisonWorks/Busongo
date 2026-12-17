@@ -23,8 +23,9 @@ export default async function Page() {
     if ((r.change ?? 0) < 0) o.dec++;
     by.set(k, o);
   }
+  const ad: { date: string; adv: number; dec: number; line: number }[] = [];
   let cum = 0;
-  const ad = [...by].sort(([a], [b]) => a.localeCompare(b)).map(([date, o]) => ({ date, adv: o.adv, dec: -o.dec, line: (cum += o.adv - o.dec) }));
+  for (const [date, o] of [...by].sort(([a], [b]) => a.localeCompare(b))) { cum += o.adv - o.dec; ad.push({ date, adv: o.adv, dec: -o.dec, line: cum }); }
   return (
     <div>
       <PageHeader title="Sectors & Breadth" />

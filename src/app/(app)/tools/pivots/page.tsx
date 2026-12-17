@@ -8,6 +8,7 @@ import { fmt } from "@/lib/format";
 export const metadata = { title: "Pivot Levels" };
 export default async function Page({ searchParams }: { searchParams: Promise<{ asset?: string; tf?: string }> }) {
   const { asset = "EQUITY", tf = "daily" } = await searchParams;
+  // eslint-disable-next-line react-hooks/purity -- async server component, rendered once per request
   const data = await getAllBars(asset === "CRYPTO" ? "CRYPTO" : "EQUITY", new Date(Date.now() - 60 * 86400000));
   const n = tf === "weekly" ? 5 : tf === "monthly" ? 21 : 1;
   const rows = [...data].map(([s, b]) => { const w = b.slice(-n); if (!w.length) return null; const h = Math.max(...w.map((x) => x.high)), l = Math.min(...w.map((x) => x.low)), c = w.at(-1)!.close; return { s, c, ...pivots(h, l, c) }; }).filter(Boolean) as ({ s: string; c: number } & ReturnType<typeof pivots>)[];

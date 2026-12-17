@@ -13,9 +13,9 @@ jobs:
       NEAR_ACCOUNT_ID: ${{ secrets.NEAR_ACCOUNT_ID }}
       NEAR_PRIVATE_KEY: ${{ secrets.NEAR_PRIVATE_KEY }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npx prisma migrate deploy
       - run: npm run ingest -- mansa boz crypto p2p defi brief sens-ai proofs roadmap

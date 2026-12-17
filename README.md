@@ -3,7 +3,9 @@
 Research, screening, backtesting and fixed-income analytics for the Zambian market — LuSE equities, BoZ government securities (GRZ bonds, T-bills, yield curve), macro rates, and crypto.
 
 ## Stack
-Next.js 15 (App Router) · TypeScript · Tailwind v4 · Prisma + PostgreSQL · Playwright (LuSE scraper) · Recharts / Lightweight Charts · Vitest
+Next.js 16 (App Router) · TypeScript · Tailwind v4 · Prisma 7 + PostgreSQL (via `@prisma/adapter-pg`) · Playwright (LuSE scraper) · Recharts / Lightweight Charts · Vitest
+
+Requires Node.js 24 or later. `DATABASE_URL` is read from the environment or `.env` by the app, the `npm run` scripts and the Prisma CLI (`prisma.config.ts`).
 
 ## Getting started
 ```bash

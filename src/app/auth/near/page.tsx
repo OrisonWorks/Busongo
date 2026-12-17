@@ -7,6 +7,8 @@ export default function Page() {
   const [state, setState] = useState<{ error?: string; ok?: string }>({});
   useEffect(() => {
     const p = new URLSearchParams(window.location.hash.slice(1) || window.location.search.slice(1));
+    // The wallet's reply is only in the URL once the page is in the browser, so it is read after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (p.get("errorCode") || !p.get("signature")) { setState({ error: p.get("errorCode") === "userRejected" ? "You cancelled the wallet request." : "The wallet did not return a signature." }); return; }
     fetch("/api/auth/near/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accountId: p.get("accountId"), publicKey: p.get("publicKey"), signature: p.get("signature") }) })
       .then((r) => r.json())
