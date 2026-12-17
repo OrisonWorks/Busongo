@@ -23,9 +23,9 @@ export default async function Page() {
       <FiTabs active="/fixed-income" />
       <PlainBox topics={["tbill", "rate", "prices"]} />
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <Stat label={<><Glossed k="policy-rate">Policy rate (MPR)</Glossed><ProofBadge series="policy-rate" date={m.MPR?.date} /></>} value={`${fmt(m.MPR?.value)}%`} sub={fmtDate(m.MPR?.date)} />
-        <Stat label={<>Annual inflation<ProofBadge series="inflation" date={m.INFLATION?.date} /></>} value={`${fmt(inf)}%`} sub={fmtDate(m.INFLATION?.date)} />
-        <Stat label={<><Glossed k="tbill">364-day T-bill</Glossed><ProofBadge series="tbills" tenor={t364?.tenor} date={t364?.date} /></>} value={`${fmt(t364?.yield)}%`} sub={inf != null && t364 ? `Real ${fmt(realYield(t364.yield, inf))}%` : undefined} />
+        <Stat label={<><Glossed k="policy-rate">Policy rate (MPR)</Glossed><ProofBadge series="policy-rate" date={m.MPR?.date} value={m.MPR?.value} /></>} value={`${fmt(m.MPR?.value)}%`} sub={fmtDate(m.MPR?.date)} />
+        <Stat label={<>Annual inflation<ProofBadge series="inflation" date={m.INFLATION?.date} value={m.INFLATION?.value} /></>} value={`${fmt(inf)}%`} sub={fmtDate(m.INFLATION?.date)} />
+        <Stat label={<><Glossed k="tbill">364-day T-bill</Glossed><ProofBadge series="tbills" tenor={t364?.tenor} date={t364?.date} value={t364?.yield} /></>} value={`${fmt(t364?.yield)}%`} sub={inf != null && t364 ? `Real ${fmt(realYield(t364.yield, inf))}%` : undefined} />
         <Stat label={<Glossed k="bond">{`${longest?.tenor ?? "Longest"} bond`}</Glossed>} value={`${fmt(longest?.yield)}%`} sub={longest ? `Coupon ${fmt(longest.coupon)}%` : undefined} />
         <Stat label="Interbank (overnight)" value={`${fmt(m.INTERBANK?.value)}%`} sub={fmtDate(m.INTERBANK?.date)} />
         <Stat label="Term spread" value={t364 && longest ? `${fmt((longest.yield - t364.yield) * 100, 0)} bp` : "—"} sub="Longest bond − 364d" />

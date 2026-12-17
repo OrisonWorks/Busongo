@@ -25,10 +25,10 @@ export default async function Page() {
       <FiTabs active="/macro" />
       <PlainBox topics={["dollar", "prices", "rate"]} />
       <div className="grid gap-3 sm:grid-cols-4">
-        <Stat label={<><Glossed k="policy-rate">Monetary policy rate</Glossed><ProofBadge series="policy-rate" date={m.MPR?.date} /></>} value={`${fmt(m.MPR?.value)}%`} sub={`since ${fmtDate(m.MPR?.date)}`} />
-        <Stat label={<><Glossed k="inflation">Annual inflation</Glossed><ProofBadge series="inflation" date={m.INFLATION?.date} /></>} value={`${fmt(m.INFLATION?.value)}%`} sub={fmtDate(m.INFLATION?.date)} />
+        <Stat label={<><Glossed k="policy-rate">Monetary policy rate</Glossed><ProofBadge series="policy-rate" date={m.MPR?.date} value={m.MPR?.value} /></>} value={`${fmt(m.MPR?.value)}%`} sub={`since ${fmtDate(m.MPR?.date)}`} />
+        <Stat label={<><Glossed k="inflation">Annual inflation</Glossed><ProofBadge series="inflation" date={m.INFLATION?.date} value={m.INFLATION?.value} /></>} value={`${fmt(m.INFLATION?.value)}%`} sub={fmtDate(m.INFLATION?.date)} />
         <Stat label="Overnight interbank" value={`${fmt(m.INTERBANK?.value, 4)}%`} sub={fmtDate(m.INTERBANK?.date)} />
-        <Stat label={<><Glossed k="exchange-rate">USD/ZMW (BoZ mid)</Glossed><ProofBadge series="usdzmw" date={m.USDZMW?.date} /></>} value={fmt(m.USDZMW?.value, 4)} sub={fmtDate(m.USDZMW?.date)} />
+        <Stat label={<><Glossed k="exchange-rate">USD/ZMW (BoZ mid)</Glossed><ProofBadge series="usdzmw" date={m.USDZMW?.date} value={m.USDZMW?.value} /></>} value={fmt(m.USDZMW?.value, 4)} sub={fmtDate(m.USDZMW?.date)} />
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card title="Monetary policy rate"><LineChartBox data={step(mpr)} x="date" lines={[{ key: "value", name: "MPR %", color: "#10b981" }]} unit="%" /></Card>

@@ -31,12 +31,12 @@ export default async function Page() {
       <PlainBox topics={["lasi"]} />
       <BriefCard className="mb-4" />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-        <Stat label={<><Glossed k="lasi" /><ProofBadge series="lasi" date={l?.date} /></>} value={fmt(l?.value)} change={l?.pctChange} />
+        <Stat label={<><Glossed k="lasi" /><ProofBadge series="lasi" date={l?.date} value={l?.value} /></>} value={fmt(l?.value)} change={l?.pctChange} />
         <Stat label="Value traded" value={kwacha(l?.valueTraded ?? b.value, 0)} sub={`${compact(l?.volume ?? b.volume)} shares`} />
         <Stat label="Trades" value={fmt(l?.trades ?? b.trades, 0)} sub={`${b.traded} counters traded`} />
         <Stat label="Breadth" value={<><span className="text-up">{b.advances}▲</span> <span className="text-down">{b.declines}▼</span> <span className="text-muted">{b.unchanged}■</span></>} />
         <Stat label="Market cap" value={kwacha(l?.marketCap, 0)} sub={l?.marketCapExShoprite ? `ex-Shoprite ${compact(l.marketCapExShoprite)}` : undefined} />
-        <Stat label={<>USD/ZMW<ProofBadge series="usdzmw" date={macro.USDZMW?.date} /></>} value={fmt(macro.USDZMW?.value, 4)} sub={`BoZ mid · ${fmtDate(macro.USDZMW?.date)}`} />
+        <Stat label={<>USD/ZMW<ProofBadge series="usdzmw" date={macro.USDZMW?.date} value={macro.USDZMW?.value} /></>} value={fmt(macro.USDZMW?.value, 4)} sub={`BoZ mid · ${fmtDate(macro.USDZMW?.date)}`} />
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card title="LASI history" className="lg:col-span-2">
