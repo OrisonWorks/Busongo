@@ -8,6 +8,7 @@ import DataNotice from "@/components/DataNotice";
 export const metadata = { title: "Correlation Matrix" };
 export default async function Page({ searchParams }: { searchParams: Promise<{ asset?: string }> }) {
   const { asset = "CRYPTO" } = await searchParams;
+  // eslint-disable-next-line react-hooks/purity -- async server component, rendered once per request
   const data = await getAllBars(asset === "EQUITY" ? "EQUITY" : "CRYPTO", new Date(Date.now() - 400 * 86400000));
   const syms = [...data.keys()];
   const ret = new Map(syms.map((s) => { const b = data.get(s)!; return [s, new Map(b.slice(1).map((x, i) => [x.date, x.close / b[i].close - 1]))]; }));

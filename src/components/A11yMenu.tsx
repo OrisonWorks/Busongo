@@ -24,7 +24,6 @@ export default function A11yMenu({ lang }: { lang: string }) {
   const router = useRouter();
   useEffect(() => {
     if (!open) return;
-    setP(read());
     const close = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("keydown", close);
     document.addEventListener("pointerdown", close);
@@ -34,7 +33,7 @@ export default function A11yMenu({ lang }: { lang: string }) {
   const sizes = [["", "A"], ["lg", "A+"], ["xl", "A++"]] as const;
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="a11y-panel" aria-label="Accessibility and language" className="btn btn-ghost px-2.5 py-1.5" title="Accessibility and language">
+      <button type="button" onClick={() => { if (!open) setP(read()); setOpen(!open); }} aria-expanded={open} aria-controls="a11y-panel" aria-label="Accessibility and language" className="btn btn-ghost px-2.5 py-1.5" title="Accessibility and language">
         <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><circle cx="12" cy="4" r="2" /><path d="M21 9h-6v13h-2v-6h-2v6H9V9H3V7h18v2z" /></svg>
       </button>
       {open && (
