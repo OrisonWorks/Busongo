@@ -1,7 +1,7 @@
 import "server-only";
 import type { BacktestRun, Prisma, Strategy } from "@prisma/client";
 import { prisma } from "../db";
-import { getIndex, latestMacro } from "../market";
+import { getIndex, getMacro, latestMacro } from "../market";
 import { yieldCurve } from "../fixed-income";
 import { NEAR, anchorHash, anchoringEnabled } from "./near";
 import { proofHash } from "./proof";
@@ -59,6 +59,12 @@ export async function anchorSeriesProofs() {
   for (const [series, key] of [["usdzmw", "USDZMW"], ["policy-rate", "MPR"], ["inflation", "INFLATION"]] as const) {
     const r = m[key];
     if (r) items.push({ series, date: r.date, data: { value: r.value } });
+  }
+  const [pb, ps, po] = await Promise.all([getMacro("P2P_USDT_ZMW_BUY"), getMacro("P2P_USDT_ZMW_SELL"), getMacro("USDZMW")]);
+  const b = pb.at(-1), s2 = ps.at(-1), o = po.at(-1);
+  if (b && s2 && o && b.date === s2.date) {
+    const mid = (b.value + s2.value) / 2;
+    items.push({ series: "usdt-premium", date: b.date, data: { buy: b.value, sell: s2.value, official: o.value, premiumPct: ((mid - o.value) / o.value) * 100 } });
   }
   let series = 0;
   const hashes: string[] = [];
