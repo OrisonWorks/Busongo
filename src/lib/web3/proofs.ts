@@ -38,21 +38,24 @@ export async function createProof(o: { userId?: string | null; kind: string; ref
 
 /** Current vote totals plus every individual vote, in a stable order so identical content hashes identically.
  *  Including the votes makes the tally independently replayable: anyone can recount the anchored payload and check the arithmetic.
- *  Voters appear as their public handle, or as a one-way hash of their user id when their profile is private. */
+ *  Every voter appears as the same one-way hash of their user id, so recounting works without exposing identity. */
 export async function roadmapTallyPayload() {
   const items = await prisma.roadmapItem.findMany({
     orderBy: { slug: "asc" },
-    select: { slug: true, title: true, status: true, _count: { select: { votes: true } }, votes: { orderBy: { createdAt: "asc" }, select: { createdAt: true, user: { select: { id: true, handle: true, profilePublic: true } } } } },
+    select: { slug: true, title: true, status: true, votes: { orderBy: { createdAt: "asc" }, select: { createdAt: true, user: { select: { id: true } } } } },
   });
   return {
     v: 2, app: "busongo", kind: "roadmap-tally", date: new Date().toISOString().slice(0, 10),
-    items: items.map((i) => ({
-      slug: i.slug, title: i.title, status: i.status, votes: i._count.votes,
-      ballot: i.votes.map((v) => ({
-        voter: v.user.profilePublic && v.user.handle ? `@${v.user.handle}` : `anon-${crypto.createHash("sha256").update(v.user.id).digest("hex").slice(0, 12)}`,
+    items: items.map((i) => {
+      // Totals come from the ballot itself so a vote landing mid-read can't make them disagree, and every voter is the same
+      // one-way pseudonym regardless of profile visibility — otherwise flipping visibility across two anchored tallies would
+      // permanently link the pseudonym to a public handle.
+      const ballot = i.votes.map((v) => ({
+        voter: `anon-${crypto.createHash("sha256").update(v.user.id).digest("hex").slice(0, 12)}`,
         at: v.createdAt.toISOString(),
-      })),
-    })),
+      }));
+      return { slug: i.slug, title: i.title, status: i.status, votes: ballot.length, ballot };
+    }),
   };
 }
 
