@@ -1,8 +1,9 @@
 import "server-only";
 import type { BacktestRun, Prisma, Strategy } from "@prisma/client";
 import { prisma } from "../db";
-import { getIndex, latestMacro } from "../market";
+import { getIndex, getMacro, latestMacro } from "../market";
 import { yieldCurve } from "../fixed-income";
+import { loadPremium } from "../feed";
 import { NEAR, anchorHash, anchoringEnabled } from "./near";
 import { proofHash } from "./proof";
 import { WEB3_ENABLED } from "@/config/features";
@@ -60,6 +61,9 @@ export async function anchorSeriesProofs() {
     const r = m[key];
     if (r) items.push({ series, date: r.date, data: { value: r.value } });
   }
+  // Use the feed's own join so a proof only ever certifies a row the feed would actually publish.
+  const prem = (await loadPremium()).at(-1);
+  if (prem) items.push({ series: "usdt-premium", date: String(prem.date), data: { buy: prem.buy as number, sell: prem.sell as number, official: prem.official as number, premiumPct: prem.premiumPct as number } });
   let series = 0;
   const hashes: string[] = [];
   for (const it of items) {
