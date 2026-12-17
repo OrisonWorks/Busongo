@@ -1,6 +1,6 @@
 # Busongo
 
-Research, screening, backtesting and fixed-income analytics for the Zambian market — LuSE equities, BoZ government securities (GRZ bonds, T-bills, yield curve), macro rates, and crypto.
+Research, screening, backtesting and fixed-income analytics for the Zambian market — LuSE equities, BoZ government securities (GRZ bonds, T-bills, yield curve), and macro rates
 
 ## Stack
 Next.js 16 (App Router) · TypeScript · Tailwind v4 · Prisma 7 + PostgreSQL (via `@prisma/adapter-pg`) · Playwright (LuSE scraper) · Recharts / Lightweight Charts · Vitest
