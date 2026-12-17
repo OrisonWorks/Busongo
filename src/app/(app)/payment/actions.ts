@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { PLANS } from "@/config/plans";
-import { detectNetwork, normalizePhone, provider, settle, type Network } from "@/lib/pay";
+import { detectNetwork, isDuplicateRef, normalizePhone, provider, settle, type Network } from "@/lib/pay";
 import type { FormState } from "@/app/(auth)/actions";
 import { latestMacro } from "@/lib/market";
 import { NEAR, ftDecimals, stablePaymentsEnabled, toUnits, verifyFtTransfer, type Stablecoin } from "@/lib/web3/near";
@@ -38,7 +38,7 @@ export async function sandboxApprove(reference: string) {
   const u = await requireUser();
   if (provider().id !== "sandbox") return;
   const p = await prisma.payment.findFirst({ where: { reference, userId: u.id, provider: "sandbox" } });
-  if (p) await settle(reference, "success", "sandbox");
+  if (p) await settle(reference, "success", `sandbox-${reference}`);
   redirect(`/payment?ref=${reference}`);
 }
 
@@ -81,6 +81,12 @@ export async function confirmStablePayment(_: FormState, fd: FormData): Promise<
     return { error: "Couldn't reach the NEAR network to check this transaction. Try again in a minute." };
   }
   if (!v.ok) return { error: v.error };
-  await settle(reference, "success", txHash);
+  try {
+    await settle(reference, "success", txHash);
+  } catch (e) {
+    // Another invoice claimed this transaction between the check above and now.
+    if (isDuplicateRef(e)) return { error: "That transaction has already been used" };
+    throw e;
+  }
   redirect(`/payment?ref=${reference}`);
 }
