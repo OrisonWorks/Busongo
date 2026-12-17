@@ -3,6 +3,7 @@ import type { BacktestRun, Prisma, Strategy } from "@prisma/client";
 import { prisma } from "../db";
 import { getIndex, getMacro, latestMacro } from "../market";
 import { yieldCurve } from "../fixed-income";
+import { loadPremium } from "../feed";
 import { NEAR, anchorHash, anchoringEnabled } from "./near";
 import { proofHash } from "./proof";
 import { WEB3_ENABLED } from "@/config/features";
@@ -60,12 +61,9 @@ export async function anchorSeriesProofs() {
     const r = m[key];
     if (r) items.push({ series, date: r.date, data: { value: r.value } });
   }
-  const [pb, ps, po] = await Promise.all([getMacro("P2P_USDT_ZMW_BUY"), getMacro("P2P_USDT_ZMW_SELL"), getMacro("USDZMW")]);
-  const b = pb.at(-1), s2 = ps.at(-1), o = po.at(-1);
-  if (b && s2 && o && b.date === s2.date) {
-    const mid = (b.value + s2.value) / 2;
-    items.push({ series: "usdt-premium", date: b.date, data: { buy: b.value, sell: s2.value, official: o.value, premiumPct: ((mid - o.value) / o.value) * 100 } });
-  }
+  // Use the feed's own join so a proof only ever certifies a row the feed would actually publish.
+  const prem = (await loadPremium()).at(-1);
+  if (prem) items.push({ series: "usdt-premium", date: String(prem.date), data: { buy: prem.buy as number, sell: prem.sell as number, official: prem.official as number, premiumPct: prem.premiumPct as number } });
   let series = 0;
   const hashes: string[] = [];
   for (const it of items) {
