@@ -6,9 +6,10 @@ import bcrypt from "bcryptjs";
 import { cache } from "react";
 import { prisma } from "./db";
 import { effectivePlan } from "@/config/plans";
+import { authSecretKey, sessionIsCurrent } from "./secret";
 
 const COOKIE = "session";
-const key = () => new TextEncoder().encode(process.env.AUTH_SECRET || "dev-only-secret");
+const key = () => authSecretKey();
 
 export async function hashPassword(pw: string) {
   return bcrypt.hash(pw, 10);
@@ -17,8 +18,9 @@ export async function verifyPassword(pw: string, hash: string) {
   return bcrypt.compare(pw, hash);
 }
 
-export async function createSession(userId: string) {
-  const token = await new SignJWT({ sub: userId })
+/** `v` ties the token to the user's sessionVersion, so bumping that column (password reset) revokes every older session. */
+export async function createSession(user: { id: string; sessionVersion: number }) {
+  const token = await new SignJWT({ sub: user.id, v: user.sessionVersion })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("30d")
@@ -39,11 +41,12 @@ export async function destroySession() {
 export const getUser = cache(async () => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
+  const k = key(); // outside the try: a missing AUTH_SECRET in production must fail loudly, not look like "signed out"
   try {
-    const { payload } = await jwtVerify(token, key());
+    const { payload } = await jwtVerify(token, k);
     if (!payload.sub) return null;
     const user = await prisma.user.findUnique({ where: { id: payload.sub } });
-    if (!user) return null;
+    if (!user || !sessionIsCurrent(payload.v, user.sessionVersion)) return null;
     return { ...user, effectivePlan: effectivePlan(user) };
   } catch {
     return null;

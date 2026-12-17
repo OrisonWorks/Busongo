@@ -16,7 +16,9 @@ npm run db:seed                 # securities, sectors, blog posts
 npm run ingest -- boz crypto luse
 npm run dev
 ```
-Register with an address listed in `ADMIN_EMAILS` to get access to `/admin`.
+Register with an address listed in `ADMIN_EMAILS`, then open the confirmation link emailed to it to get access to `/admin` (without `RESEND_API_KEY` the email, link included, is printed in the server log). Resetting the password through the emailed link also confirms the address.
+
+`AUTH_SECRET` is required in production: the app refuses to sign or read sessions without it (`openssl rand -hex 32`).
 
 ## Data sources
 | Source | What | How |

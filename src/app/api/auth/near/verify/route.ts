@@ -33,6 +33,6 @@ export async function POST(req: Request) {
   const user = existing ?? await prisma.user.create({
     data: { email: `${accountId}@${WALLET_EMAIL_DOMAIN}`, name: accountId, nearAccountId: accountId, passwordHash: await hashPassword(crypto.randomBytes(32).toString("hex")) },
   });
-  await createSession(user.id);
+  await createSession(user);
   return NextResponse.json({ next: ch.next, accountId });
 }

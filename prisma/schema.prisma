@@ -236,6 +236,11 @@ model User {
   emailVerified DateTime?
   resetToken    String?   @unique
   resetExpires  DateTime?
+  /// sha256 of the one-time email verification token; the raw token is only ever in the email link.
+  verifyToken   String?   @unique
+  verifyExpires DateTime?
+  /// Bumped to revoke every existing login session (e.g. on password reset).
+  sessionVersion Int      @default(0)
   createdAt     DateTime  @default(now())
   strategies    Strategy[]
   backtests     BacktestRun[]
@@ -329,6 +334,9 @@ model Payment {
   status      String   @default("pending")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  /// One provider transaction (mobile-money id, NEAR tx hash) can pay for one invoice only.
+  @@unique([provider, externalRef])
 }
 
 model UsageCounter {
@@ -462,4 +470,11 @@ model RoadmapVote {
   createdAt DateTime    @default(now())
 
   @@unique([itemId, userId])
+}
+
+/// Fixed-window counters for login, registration, password reset and contact-form throttling.
+model RateLimit {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
 }

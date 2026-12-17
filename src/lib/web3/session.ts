@@ -1,7 +1,8 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
+import { authSecretKey } from "@/lib/secret";
 
-const key = () => new TextEncoder().encode(process.env.AUTH_SECRET || "dev-only-secret");
+const key = () => authSecretKey();
 export const NEAR_COOKIE = "near_auth";
 export const SIGNIN_MESSAGE = "Sign in to Busongo";
 export type NearChallenge = { nonce: string; cb: string; next: string; uid?: string };

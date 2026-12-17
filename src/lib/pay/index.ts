@@ -66,17 +66,29 @@ export function detectNetwork(phone260: string): Network | null {
   return null;
 }
 
+/**
+ * Marks a payment paid or failed and, on success, extends the user's plan, exactly once.
+ * The status change is a conditional update ("only if not already paid"), so when a webhook, the sandbox button or two
+ * NEAR confirmations race, Postgres lets just one of them through; the others see 0 rows and do nothing. The user row is
+ * locked while the new expiry is computed, so two different payments settling together both count.
+ * Reusing a provider transaction for a second invoice fails on the (provider, externalRef) unique index: see isDuplicateRef.
+ */
 export async function settle(reference: string, status: "success" | "failed", externalRef?: string) {
-  const pay = await prisma.payment.findUnique({ where: { reference } });
-  if (!pay || pay.status === "success") return pay;
-  if (status === "failed") return prisma.payment.update({ where: { reference }, data: { status, externalRef } });
-  const u = await prisma.user.findUniqueOrThrow({ where: { id: pay.userId } });
-  const base = u.plan === pay.plan && u.planExpiresAt && u.planExpiresAt > new Date() ? u.planExpiresAt : new Date();
-  const exp = new Date(base); exp.setUTCMonth(exp.getUTCMonth() + pay.months);
-  const [p] = await prisma.$transaction([
-    prisma.payment.update({ where: { reference }, data: { status: "success", externalRef } }),
-    prisma.user.update({ where: { id: u.id }, data: { plan: pay.plan as Plan, planExpiresAt: exp } }),
-    prisma.notification.create({ data: { userId: u.id, title: "Payment received", body: `Your ${pay.plan} plan is active until ${exp.toISOString().slice(0, 10)}.` } }),
-  ]);
-  return p;
+  return prisma.$transaction(async (tx) => {
+    const claimed = await tx.payment.updateMany({ where: { reference, status: { not: "success" } }, data: { status, externalRef } });
+    const pay = await tx.payment.findUnique({ where: { reference } });
+    if (!claimed.count || !pay || status === "failed") return pay;
+    await tx.$queryRaw`SELECT 1 FROM "User" WHERE "id" = ${pay.userId} FOR UPDATE`;
+    const u = await tx.user.findUniqueOrThrow({ where: { id: pay.userId } });
+    const base = u.plan === pay.plan && u.planExpiresAt && u.planExpiresAt > new Date() ? u.planExpiresAt : new Date();
+    const exp = new Date(base); exp.setUTCMonth(exp.getUTCMonth() + pay.months);
+    await tx.user.update({ where: { id: u.id }, data: { plan: pay.plan as Plan, planExpiresAt: exp } });
+    await tx.notification.create({ data: { userId: u.id, title: "Payment received", body: `Your ${pay.plan} plan is active until ${exp.toISOString().slice(0, 10)}.` } });
+    return pay;
+  });
+}
+
+/** True when a write failed because that provider transaction is already recorded on another payment. */
+export function isDuplicateRef(e: unknown) {
+  return typeof e === "object" && e !== null && (e as { code?: string }).code === "P2002";
 }
