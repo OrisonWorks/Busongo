@@ -86,7 +86,8 @@ export async function anchorSeriesProofs() {
   const hashes: string[] = [];
   for (const it of items) {
     const payload = { v: 1, app: "busongo", kind: "series", series: it.series, date: it.date, data: it.data };
-    const p = await createProof({ kind: "series", refId: `${it.series}:${it.date}`, payload });
+    const tenor = typeof it.data.tenor === "string" ? `${it.data.tenor}:` : "";
+    const p = await createProof({ kind: "series", refId: `${it.series}:${tenor}${it.date}`, payload });
     series++;
     hashes.push(p.hash);
   }

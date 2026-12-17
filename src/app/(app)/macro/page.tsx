@@ -3,6 +3,7 @@ import FiTabs from "@/components/FiTabs";
 import { Card, PageHeader, Stat } from "@/components/ui";
 import PlainBox from "@/components/PlainBox";
 import Glossed from "@/components/Glossed";
+import ProofBadge from "@/components/ProofBadge";
 import { LineChartBox } from "@/components/charts/LineChartBox";
 import { fmt, fmtDate, pct } from "@/lib/format";
 import { P2P_BUY, P2P_SELL, p2pPremium } from "@/lib/crypto-zm";
@@ -24,10 +25,10 @@ export default async function Page() {
       <FiTabs active="/macro" />
       <PlainBox topics={["dollar", "prices", "rate"]} />
       <div className="grid gap-3 sm:grid-cols-4">
-        <Stat label={<Glossed k="policy-rate">Monetary policy rate</Glossed>} value={`${fmt(m.MPR?.value)}%`} sub={`since ${fmtDate(m.MPR?.date)}`} />
-        <Stat label={<Glossed k="inflation">Annual inflation</Glossed>} value={`${fmt(m.INFLATION?.value)}%`} sub={fmtDate(m.INFLATION?.date)} />
+        <Stat label={<><Glossed k="policy-rate">Monetary policy rate</Glossed><ProofBadge series="policy-rate" date={m.MPR?.date} /></>} value={`${fmt(m.MPR?.value)}%`} sub={`since ${fmtDate(m.MPR?.date)}`} />
+        <Stat label={<><Glossed k="inflation">Annual inflation</Glossed><ProofBadge series="inflation" date={m.INFLATION?.date} /></>} value={`${fmt(m.INFLATION?.value)}%`} sub={fmtDate(m.INFLATION?.date)} />
         <Stat label="Overnight interbank" value={`${fmt(m.INTERBANK?.value, 4)}%`} sub={fmtDate(m.INTERBANK?.date)} />
-        <Stat label={<Glossed k="exchange-rate">USD/ZMW (BoZ mid)</Glossed>} value={fmt(m.USDZMW?.value, 4)} sub={fmtDate(m.USDZMW?.date)} />
+        <Stat label={<><Glossed k="exchange-rate">USD/ZMW (BoZ mid)</Glossed><ProofBadge series="usdzmw" date={m.USDZMW?.date} /></>} value={fmt(m.USDZMW?.value, 4)} sub={fmtDate(m.USDZMW?.date)} />
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card title="Monetary policy rate"><LineChartBox data={step(mpr)} x="date" lines={[{ key: "value", name: "MPR %", color: "#10b981" }]} unit="%" /></Card>
