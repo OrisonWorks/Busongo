@@ -27,7 +27,6 @@ Register with an address listed in `ADMIN_EMAILS`, then open the confirmation li
 |---|---|---|
 | luse.co.zm | Daily equity prices, LASI, market summary, listed bonds, SENS | Headless Chromium (plain HTTP is blocked). LuSE's site also blocks GitHub's servers, so daily prices and SENS announcements are pasted into /admin; `.github/workflows/luse-reminder.yml` opens a GitHub issue when prices are missing or incomplete |
 | boz.zm JSON APIs | T-bill & bond auctions, MPR, inflation, interbank, OLF, USD/ZMW | `fetch` |
-| data-api.binance.vision | Daily crypto candles | `fetch` |
 
 LuSE publishes only the current session, so equity history accumulates from the first run. Load older history (and fundamentals) via CSV at `/admin`:
 - Prices: `date,symbol,close,open,high,low,volume,value,trades`
