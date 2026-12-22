@@ -1,4 +1,4 @@
-# Busongo.
+# Busongo - verification inference for frontier markets
 
 Research, screening, backtesting and fixed-income analytics for the Zambian market — LuSE equities, BoZ government securities (GRZ bonds, T-bills, yield curve), and macro rates
 
