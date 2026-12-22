@@ -39,11 +39,3 @@ LuSE publishes only the current session, so equity history accumulates from the 
 
 ## Scripts
 `npm run dev | build | start | lint | typecheck | test | db:migrate | db:seed | ingest`
-
-## Configuration
-Brand, fees and plans live in `src/config/` (`brand.ts`, `fees.ts`, `plans.ts`). LuSE fees are modelled at 1.375% per side (SEC 0.125%, LuSE 0.25%, broker 1%).
-
-## Payments
-`src/lib/pay` has a sandbox provider (default) and a generic HTTP Mobile Money aggregator (MTN / Airtel / Zamtel) enabled by `PAYMENT_CHARGE_URL` + `PAYMENT_API_KEY`. Webhooks: `POST /api/payments/<provider>` signed with HMAC-SHA256 (`PAYMENT_WEBHOOK_SECRET`). The aggregator request/response shape must be adapted to the chosen provider.
-
-Check SEC Zambia and BoZ rules on virtual assets before enabling stablecoin payments on mainnet.
