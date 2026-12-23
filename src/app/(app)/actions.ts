@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { PLANS } from "@/config/plans";
 import type { FormState } from "@/app/(auth)/actions";
 import { PAPER_TRADING_ENABLED, PAYMENTS_ENABLED } from "@/config/features";
+import { alertLevel } from "@/lib/watchlist";
 
 export async function toggleWatch(symbol: string) {
   const u = await requireUser();
@@ -37,6 +38,56 @@ export async function deleteAlert(id: string) {
   const u = await requireUser();
   await prisma.alert.deleteMany({ where: { id, userId: u.id } });
   revalidatePath("/alerts");
+  revalidatePath("/watchlist");
+}
+
+const symbolSchema = z.string().trim().min(1).max(20).transform((x) => x.toUpperCase());
+
+export async function addToWatchlist(_: FormState, fd: FormData): Promise<FormState> {
+  const u = await requireUser();
+  const p = symbolSchema.safeParse(fd.get("symbol"));
+  if (!p.success) return { error: "Choose a share to add." };
+  const sec = await prisma.security.findUnique({ where: { symbol: p.data } });
+  if (!sec) return { error: "Unknown share." };
+  await prisma.watchItem.upsert({ where: { userId_symbol: { userId: u.id, symbol: sec.symbol } }, create: { userId: u.id, symbol: sec.symbol }, update: {} });
+  revalidatePath("/watchlist");
+  revalidatePath("/dashboard");
+  return { ok: `${sec.symbol} added.` };
+}
+
+/** One click for a new user: the five most-traded shares over the last 30 sessions. */
+export async function addStarterWatchlist() {
+  const u = await requireUser();
+  const since = new Date(Date.now() - 45 * 864e5);
+  const top = await prisma.priceBar.groupBy({
+    by: ["securityId"],
+    where: { date: { gte: since }, security: { assetClass: "EQUITY", active: true } },
+    _sum: { value: true },
+    orderBy: { _sum: { value: "desc" } },
+    take: 5,
+  });
+  const secs = await prisma.security.findMany({ where: { id: { in: top.map((t) => t.securityId) } }, select: { symbol: true } });
+  await prisma.watchItem.createMany({ data: secs.map((x) => ({ userId: u.id, symbol: x.symbol })), skipDuplicates: true });
+  revalidatePath("/watchlist");
+  revalidatePath("/dashboard");
+}
+
+/** A closing-price alert a set % away from the last close, from the watchlist. */
+export async function quickAlert(symbol: string, pct: number): Promise<FormState> {
+  const u = await requireUser();
+  if (![-10, -5, 5, 10].includes(pct)) return { error: "Unsupported alert." };
+  const limit = PLANS[u.effectivePlan].alerts;
+  const n = await prisma.alert.count({ where: { userId: u.id, active: true } });
+  if (n >= limit) return { error: `You can have up to ${limit} active alerts.` };
+  const sec = await prisma.security.findUnique({ where: { symbol }, include: { bars: { orderBy: { date: "desc" }, take: 1 } } });
+  const close = sec?.bars[0]?.close;
+  if (!sec || !close) return { error: "No price yet for this share." };
+  const threshold = alertLevel(close, pct);
+  await prisma.alert.create({ data: { userId: u.id, securityId: sec.id, metric: "close", operator: pct > 0 ? "gt" : "lt", threshold } });
+  revalidatePath("/watchlist");
+  revalidatePath("/alerts");
+  revalidatePath("/dashboard");
+  return { ok: `You'll be told if ${sec.symbol} closes ${pct > 0 ? "above" : "below"} K${threshold}.` };
 }
 
 export async function markNotificationsRead() {

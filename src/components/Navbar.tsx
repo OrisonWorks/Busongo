@@ -34,7 +34,7 @@ export function Logo() {
   );
 }
 
-export default function Navbar({ user, lang = "en" }: { user: { name: string | null; email: string; plan: string; role: string } | null; lang?: string }) {
+export default function Navbar({ user, unread = 0, lang = "en" }: { user: { name: string | null; email: string; plan: string; role: string } | null; unread?: number; lang?: string }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   return (
@@ -58,7 +58,16 @@ export default function Navbar({ user, lang = "en" }: { user: { name: string | n
           {PAYMENTS_ENABLED && <Link href="/pricing" className="px-3 py-2 text-sm text-muted hover:text-fg">Pricing</Link>}
           <Link href="/market" className="px-3 py-2 text-sm text-muted hover:text-fg">Markets</Link>
         </nav>
-        <div className="ml-auto flex items-center gap-2 lg:ml-0"><SearchPalette /><A11yMenu lang={lang} /></div>
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <SearchPalette />
+          {user && (
+            <Link href="/notifications" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} className="relative grid h-9 w-9 place-items-center rounded-lg border border-line text-muted hover:text-fg">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8m4.3 12a2 2 0 0 0 3.4 0" /></svg>
+              {unread > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-down px-1 text-[10px] font-bold text-white">{unread > 9 ? "9+" : unread}</span>}
+            </Link>
+          )}
+          <A11yMenu lang={lang} />
+        </div>
         <div className="hidden items-center gap-2 lg:flex">
           {user ? (
             <>
