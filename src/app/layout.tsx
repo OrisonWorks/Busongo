@@ -7,6 +7,7 @@ import MobileTabBar from "@/components/MobileTabBar";
 import HideOnEmbed from "@/components/HideOnEmbed";
 import { brand } from "@/config/brand";
 import { getUser } from "@/lib/auth";
+import { prisma } from "@/lib/db";
 import { getLocale } from "@/lib/i18n/server";
 import { A11Y_BOOT } from "@/components/A11yMenu";
 
@@ -28,6 +29,7 @@ const SW_REGISTER = `if("serviceWorker"in navigator&&window.top===window)addEven
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [user, lang] = await Promise.all([getUser(), getLocale()]);
+  const unread = user ? await prisma.notification.count({ where: { userId: user.id, read: false } }).catch(() => 0) : 0;
   return (
     <html lang={lang} suppressHydrationWarning>
       <head>
@@ -36,7 +38,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       </head>
       <body className={`${sans.variable} ${mono.variable} antialiased`}>
         <HideOnEmbed><a href="#main" className="skip-link">Skip to main content</a></HideOnEmbed>
-        <HideOnEmbed><Navbar user={user ? { name: user.name, email: user.email, plan: user.plan, role: user.role } : null} lang={lang} /></HideOnEmbed>
+        <HideOnEmbed><Navbar user={user ? { name: user.name, email: user.email, plan: user.plan, role: user.role } : null} unread={unread} lang={lang} /></HideOnEmbed>
         <main id="main" tabIndex={-1}>{children}</main>
         <HideOnEmbed><Footer /><MobileTabBar /></HideOnEmbed>
       </body>
