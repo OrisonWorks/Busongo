@@ -25,20 +25,20 @@ export default function BasicBacktester({ symbols, initial, signedIn, saved }: {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
       <div className="card h-fit space-y-3 p-4">
         <div><label className="label">Symbol</label>
-          <select className="input" value={symbol} onChange={(e) => setSymbol(e.target.value)}>
+          <select aria-label="Symbol" className="input" value={symbol} onChange={(e) => setSymbol(e.target.value)}>
             {groups.map((g) => <optgroup key={g} label={g}>{symbols.filter((s) => s.group === g).map((s) => <option key={s.symbol} value={s.symbol}>{s.symbol} · {s.name}</option>)}</optgroup>)}
           </select></div>
         <div><label className="label">Strategy template</label>
-          <select className="input" value={tid} onChange={(e) => setTid(e.target.value)}>{TEMPLATES.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+          <select aria-label="Strategy template" className="input" value={tid} onChange={(e) => setTid(e.target.value)}>{TEMPLATES.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
           <p className="mt-1 text-xs text-muted">{t.description}</p></div>
         {t.params.map((p) => (
-          <div key={p.key}><label className="label">{p.label}</label><input type="number" className="input" value={vals[p.key]} onChange={(e) => setParams({ ...params, [`${tid}.${p.key}`]: +e.target.value })} /></div>
+          <div key={p.key}><label className="label">{p.label}</label><input aria-label={p.label} type="number" className="input" value={vals[p.key]} onChange={(e) => setParams({ ...params, [`${tid}.${p.key}`]: +e.target.value })} /></div>
         ))}
         <div className="grid grid-cols-2 gap-2">
-          <div><label className="label">Capital (K)</label><input type="number" className="input" value={capital} onChange={(e) => setCapital(+e.target.value)} /></div>
-          <div><label className="label">Start date</label><input type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
-          <div><label className="label">Stop loss %</label><input type="number" className="input" value={sl} onChange={(e) => setSl(e.target.value)} placeholder="none" /></div>
-          <div><label className="label">Take profit %</label><input type="number" className="input" value={tp} onChange={(e) => setTp(e.target.value)} placeholder="none" /></div>
+          <div><label className="label">Capital (K)</label><input aria-label="Capital (K)" type="number" className="input" value={capital} onChange={(e) => setCapital(+e.target.value)} /></div>
+          <div><label className="label">Start date</label><input aria-label="Start date" type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
+          <div><label className="label">Stop loss %</label><input aria-label="Stop loss %" type="number" className="input" value={sl} onChange={(e) => setSl(e.target.value)} placeholder="none" /></div>
+          <div><label className="label">Take profit %</label><input aria-label="Take profit %" type="number" className="input" value={tp} onChange={(e) => setTp(e.target.value)} placeholder="none" /></div>
         </div>
         <p className="text-xs text-muted">Signals are taken on the close and filled at the next session&apos;s close. LuSE fees of 1.375% are charged on each side (0.1% for crypto).</p>
         <button disabled={pending} className="btn btn-primary w-full" onClick={() => start(async () => setRes(await runBacktestAction("basic", cfg())))}>{pending ? "Running…" : "Run backtest"}</button>

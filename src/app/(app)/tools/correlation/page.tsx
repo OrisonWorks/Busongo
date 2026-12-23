@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
       <ToolTabs active="/tools/correlation" />
       <div className="mb-3 flex gap-2">{["CRYPTO", "EQUITY"].map((a) => <Link key={a} href={`/tools/correlation?asset=${a}`} className={`btn ${asset === a ? "btn-primary" : "btn-ghost"}`}>{a === "EQUITY" ? "LuSE" : "Crypto"}</Link>)}</div>
       {asset === "EQUITY" && <DataNotice need={30} />}
-      <Card><div className="overflow-x-auto"><table className="data"><thead><tr><th></th>{syms.map((s) => <th key={s} className="r">{s}</th>)}</tr></thead>
+      <Card><div className="overflow-x-auto"><table className="data"><thead><tr><th><span className="sr-only">Stock</span></th>{syms.map((s) => <th key={s} className="r">{s}</th>)}</tr></thead>
         <tbody>{syms.map((a) => <tr key={a}><td className="font-semibold">{a}</td>{syms.map((b) => { const c = a === b ? 1 : corr(a, b); return <td key={b} className="num r" style={{ background: bg(c) }}>{c == null ? "—" : c.toFixed(2)}</td>; })}</tr>)}</tbody></table></div></Card>
     </div>
   );

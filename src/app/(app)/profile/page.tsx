@@ -21,11 +21,11 @@ export default async function Page() {
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title="Account">
           <ActionForm action={updateProfile} submit="Save" className="space-y-2">
-            <div><label className="label">Email</label><input className="input" value={u.email} disabled /></div>
-            <div><label className="label">Name</label><input name="name" className="input" defaultValue={u.name ?? ""} /></div>
-            <div><label className="label">Mobile number</label><input name="phone" className="input" defaultValue={u.phone ?? ""} placeholder="0971234567" /></div>
-            <div><label className="label">Handle</label><div className="flex items-center gap-1"><span className="text-muted">@</span><input name="handle" className="input" defaultValue={u.handle ?? ""} placeholder="tumelo" maxLength={30} /></div></div>
-            <div><label className="label">Bio</label><textarea name="bio" className="input" rows={2} maxLength={280} defaultValue={u.bio ?? ""} placeholder="LuSE dividend investor" /></div>
+            <div><label className="label">Email</label><input aria-label="Email" className="input" value={u.email} disabled /></div>
+            <div><label className="label">Name</label><input aria-label="Name" name="name" className="input" defaultValue={u.name ?? ""} /></div>
+            <div><label className="label">Mobile number</label><input aria-label="Mobile number" name="phone" className="input" defaultValue={u.phone ?? ""} placeholder="0971234567" /></div>
+            <div><label className="label">Handle</label><div className="flex items-center gap-1"><span className="text-muted">@</span><input aria-label="Handle" name="handle" className="input" defaultValue={u.handle ?? ""} placeholder="tumelo" maxLength={30} /></div></div>
+            <div><label className="label">Bio</label><textarea aria-label="Bio" name="bio" className="input" rows={2} maxLength={280} defaultValue={u.bio ?? ""} placeholder="LuSE dividend investor" /></div>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="profilePublic" defaultChecked={u.profilePublic} /> Public profile with my ledger records</label>
             {u.profilePublic && u.handle && <p className="text-sm"><Link className="text-brand" href={profilePath(u.handle)}>View @{u.handle}</Link></p>}
           </ActionForm>

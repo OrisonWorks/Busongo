@@ -70,7 +70,7 @@ table.data .r { text-align: right; }
 .prose-dark table { width: 100%; margin: 1rem 0; font-size: .875rem; }
 .prose-dark th, .prose-dark td { border: 1px solid var(--line); padding: .4rem .6rem; text-align: left; }
 .prose-dark strong { color: var(--fg); }
-.prose-dark a { color: var(--brand); }
+.prose-dark a { color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
 
 /* Accessibility settings (A11yMenu) and OS preferences */
 html[data-text="lg"] { font-size: 112.5%; }
@@ -82,3 +82,6 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 .skip-link { position: absolute; left: -9999px; top: .5rem; z-index: 100; }
 .skip-link:focus { left: 1rem; background: var(--brand); color: #04120c; padding: .5rem 1rem; border-radius: .5rem; font-weight: 600; }
+
+/* Links inside running text need more than colour to stand out (WCAG 1.4.1). */
+p a.text-brand:not(.btn), li a.text-brand:not(.btn) { text-decoration: underline; text-underline-offset: 2px; }

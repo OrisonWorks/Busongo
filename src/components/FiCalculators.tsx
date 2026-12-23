@@ -3,7 +3,7 @@ import { useState } from "react";
 import { bondDuration, bondPrice, bondYield, realYield, tbillNet, tbillPriceFromDiscount, tbillPriceFromYield } from "@/lib/fi";
 import { fmt } from "@/lib/format";
 
-const In = ({ l, v, s }: { l: string; v: number; s: (n: number) => void }) => <div><label className="label">{l}</label><input type="number" step="any" className="input" value={v} onChange={(e) => s(+e.target.value)} /></div>;
+const In = ({ l, v, s }: { l: string; v: number; s: (n: number) => void }) => <div><label className="label">{l}</label><input aria-label={l} type="number" step="any" className="input" value={v} onChange={(e) => s(+e.target.value)} /></div>;
 const Row = ({ l, v }: { l: string; v: string }) => <div className="flex justify-between border-b border-line/50 py-1.5 text-sm"><span className="text-muted">{l}</span><span className="num font-semibold">{v}</span></div>;
 
 export default function FiCalculators({ defaults }: { defaults: { tbYield: number; tbDays: number; bondCoupon: number; bondYield: number; bondYears: number; inflation: number; wht: number } }) {
