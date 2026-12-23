@@ -35,9 +35,9 @@ export default async function Page() {
         <Card title="Advance / decline by session"><BarChartBox data={ad} x="date" bars={[{ key: "adv", name: "Advances", color: "#22c55e" }, { key: "dec", name: "Declines", color: "#ef4444" }]} /></Card>
       </div>
       <Card title="Sectors" className="mt-4">
-        <table className="data"><thead><tr><th>Sector</th><th className="r">Stocks</th><th className="r">Avg % chg</th><th className="r">Adv / Dec</th><th className="r">Value traded</th></tr></thead>
+        <div className="overflow-x-auto"><table className="data"><thead><tr><th>Sector</th><th className="r">Stocks</th><th className="r">Avg % chg</th><th className="r">Adv / Dec</th><th className="r">Value traded</th></tr></thead>
           <tbody>{sectors.map((x) => <tr key={x.s}><td>{x.s}</td><td className="r">{x.n}</td><td className="r"><Chg v={x.avg} /></td><td className="r">{x.adv} / {x.dec}</td><td className="num r">K{compact(x.value)}</td></tr>)}</tbody>
-        </table>
+        </table></div>
       </Card>
     </div>
   );
