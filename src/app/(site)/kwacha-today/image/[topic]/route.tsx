@@ -5,6 +5,7 @@ import { fmtDate } from "@/lib/format";
 import { brand } from "@/config/brand";
 
 export const dynamic = "force-dynamic";
+const TOPICS: Topic[] = ["dollar", "prices", "tbill", "rate", "lasi"];
 
 /** One Kwacha Today card as a square picture that can be forwarded on WhatsApp. */
 export async function GET(req: Request, { params }: { params: Promise<{ topic: string }> }) {
@@ -12,9 +13,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ topic: s
   const q = new URL(req.url).searchParams.get("lang");
   const l = isLocale(q) ? q : "en";
   const f = await plainFacts();
-  const c = plainCards(f, l, [topic as Topic])[0];
-  if (!c) return new Response("Not found", { status: 404 });
+  if (!TOPICS.includes(topic as Topic)) return new Response("Not found", { status: 404 });
   const host = brand.siteUrl.replace(/^https?:\/\//, "");
+  // No figure stored yet for this topic: still return a picture, so shared links keep a preview.
+  const c = plainCards(f, l, [topic as Topic])[0] ?? { title: t(l, "title"), big: "K", line: t(l, "subtitle"), month: undefined };
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#070b14", color: "#e6ebf5", padding: 72, fontSize: 40 }}>

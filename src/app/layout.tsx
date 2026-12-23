@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   title: { default: `${brand.name} — ${brand.tagline}`, template: `%s | ${brand.name}` },
   description: brand.description,
   openGraph: { siteName: brand.name, type: "website", locale: "en_ZM" },
+  twitter: { card: "summary_large_image" },
   icons: { apple: "/icons/icon-192.png" },
 };
 

@@ -166,3 +166,10 @@ export async function redoSummaryAction(id: string) {
   revalidatePath("/admin/review");
   revalidatePath("/sens");
 }
+
+/** Marks a contact message as dealt with, or reopens it. */
+export async function setMessageHandled(id: string, handled: boolean) {
+  await requireAdmin();
+  await prisma.contactMessage.update({ where: { id }, data: { handledAt: handled ? new Date() : null } });
+  revalidatePath("/admin");
+}

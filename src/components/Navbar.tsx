@@ -27,7 +27,7 @@ const Item = ({ i }: { i: NavItem }) => (
 export function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2 font-bold tracking-tight">
-      <img src="/logo.png" alt={`${brand.name} logo`} className="h-8 w-8 rounded-lg" />
+      <picture><source srcSet="/logo-64.webp" type="image/webp" /><img src="/logo-64.png" alt={`${brand.name} logo`} width={32} height={32} className="h-8 w-8 rounded-lg" /></picture>
       <span>{brand.name}</span>
     </Link>
   );

@@ -4,7 +4,7 @@ import ActionForm from "@/components/ActionForm";
 import { Badge, Card, PageHeader, Stat } from "@/components/ui";
 import { dataStatus } from "@/lib/market";
 import { fmtDate } from "@/lib/format";
-import { addCorporateAction, importFundamentalsAction, importLusePasteAction, importPricesAction, runIngest, setPlan } from "./actions";
+import { setMessageHandled, addCorporateAction, importFundamentalsAction, importLusePasteAction, importPricesAction, runIngest, setPlan } from "./actions";
 import FundamentalsExtractor from "./FundamentalsExtractor";
 import { aiConfigured } from "@/lib/ai";
 import { PAYMENTS_ENABLED, WEB3_ENABLED } from "@/config/features";
@@ -13,18 +13,19 @@ import Link from "next/link";
 import { dataHealth, lastRuns } from "@/lib/data-health";
 
 export const metadata = { title: "Admin" };
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; runs?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; runs?: string; msgs?: string }> }) {
   await requireAdmin();
   const sp = await searchParams;
   const q = (sp.q || "").trim().slice(0, 80);
   const onlyFailed = sp.runs === "errors";
+  const showHandled = sp.msgs === "handled";
   const userWhere = q ? { OR: [{ email: { contains: q, mode: "insensitive" as const } }, { name: { contains: q, mode: "insensitive" as const } }, { phone: { contains: q } }] } : {};
   const [runs, users, nUsers, pays, msgs, ds, syms] = await Promise.all([
     prisma.ingestRun.findMany({ where: onlyFailed ? { status: "error" } : {}, orderBy: { startedAt: "desc" }, take: 15 }),
     prisma.user.findMany({ where: userWhere, orderBy: { createdAt: "desc" }, take: 50 }),
     prisma.user.count(),
     prisma.payment.findMany({ orderBy: { createdAt: "desc" }, take: 20, include: { user: true } }),
-    prisma.contactMessage.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
+    prisma.contactMessage.findMany({ where: { handledAt: showHandled ? { not: null } : null }, orderBy: { createdAt: showHandled ? "desc" : "asc" }, take: 30 }),
     dataStatus(),
     prisma.security.findMany({ where: { assetClass: "EQUITY" }, orderBy: { symbol: "asc" }, select: { symbol: true } }),
   ]);
@@ -39,11 +40,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
     prisma.dailyBrief.count({ where: { source: "ai", date: { gte: new Date(now.getTime() - 7 * 864e5) } } }),
     prisma.announcement.count({ where: { summarizedAt: null, url: { not: null } } }),
   ]);
-  const [new7, new30, verified, matched] = await Promise.all([
+  const [new7, new30, verified, matched, openMsgs] = await Promise.all([
     prisma.user.count({ where: { createdAt: { gte: new Date(now.getTime() - 7 * 864e5) } } }),
     prisma.user.count({ where: { createdAt: { gte: new Date(now.getTime() - 30 * 864e5) } } }),
     prisma.user.count({ where: { emailVerified: { not: null } } }),
     q ? prisma.user.count({ where: userWhere }) : Promise.resolve(0),
+    prisma.contactMessage.count({ where: { handledAt: null } }),
   ]);
   const expected = expectedLuseSession(new Date());
   const luseDue = !ds.equityLast || ds.equityLast < expected.toISOString().slice(0, 10);
@@ -65,7 +67,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
     <div className="mx-auto max-w-7xl px-4 py-8">
       <PageHeader title="Admin" subtitle={PAYMENTS_ENABLED ? "Data ingestion, imports, users and payments." : "LuSE uploads, data ingestion, imports and users."} />
       <nav aria-label="Admin sections" className="mb-4 flex flex-wrap gap-2 text-sm">
-        {[["#health", `Data health${problems ? ` (${problems})` : ""}`], ["#luse", "LuSE paste"], ["#ingestion", "Ingestion"], ["#imports", "Imports"], ["#actions", "Corporate actions"], ["#users", "Users"], ["#messages", "Messages"]].map(([h, l]) => <a key={h} href={h} className="rounded-full border border-line px-3 py-1 hover:border-brand">{l}</a>)}
+        {[["#health", `Data health${problems ? ` (${problems})` : ""}`], ["#luse", "LuSE paste"], ["#ingestion", "Ingestion"], ["#imports", "Imports"], ["#actions", "Corporate actions"], ["#users", "Users"], ["#messages", `Messages${openMsgs ? ` (${openMsgs})` : ""}`]].map(([h, l]) => <a key={h} href={h} className="rounded-full border border-line px-3 py-1 hover:border-brand">{l}</a>)}
         <Link href="/admin/review" className="rounded-full border border-brand px-3 py-1 text-brand">Review AI writing{uncheckedBriefs + sensWaiting ? ` (${[uncheckedBriefs && `${uncheckedBriefs} brief${uncheckedBriefs === 1 ? "" : "s"} to check`, sensWaiting && `${sensWaiting} SENS waiting`].filter(Boolean).join(" · ")})` : ""}</Link>
       </nav>
       <div className="grid gap-3 sm:grid-cols-4">
@@ -154,7 +156,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       </tbody></table></div></Card>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {PAYMENTS_ENABLED && <Card title="Payments"><table className="data"><tbody>{pays.map((p) => <tr key={p.id}><td>{fmtDate(p.createdAt)}</td><td>{p.user.email}</td><td>{p.plan}×{p.months}</td><td className="r">K{p.amount}</td><td>{p.status}</td></tr>)}</tbody></table></Card>}
-        <Card title={<span id="messages">Contact messages</span>}>{msgs.length ? msgs.map((m) => <div key={m.id} className="border-b border-line/50 py-2 text-sm"><b>{m.firstName} {m.lastName}</b> &lt;{m.email}&gt; · {fmtDate(m.createdAt)} · <a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message to Busongo")}`} className="text-brand underline">Reply</a><div className="whitespace-pre-line text-muted">{m.message}</div></div>) : <p className="text-sm text-muted">No messages yet.</p>}</Card>
+        <Card title={<span id="messages">Contact messages</span>} action={<span className="text-xs">{showHandled ? <a href="/admin#messages" className="text-brand underline">Show open ({openMsgs})</a> : <a href="/admin?msgs=handled#messages" className="text-brand underline">Show handled</a>}</span>}>
+          <p className="mb-1 text-xs text-muted">{showHandled ? "Handled messages, newest first." : `${openMsgs} waiting for a reply, oldest first.`}</p>
+          {msgs.length ? msgs.map((m) => (
+            <div key={m.id} className="border-b border-line/50 py-2 text-sm">
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <b>{m.firstName} {m.lastName}</b><span className="text-muted">&lt;{m.email}&gt; · {fmtDate(m.createdAt)}</span>
+                <a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message to Busongo")}`} className="text-brand underline">Reply</a>
+                <form action={setMessageHandled.bind(null, m.id, !m.handledAt)} className="inline"><button className="text-xs text-muted underline hover:text-fg">{m.handledAt ? "Reopen" : "Mark handled"}</button></form>
+                {m.handledAt && <span className="text-xs text-muted">handled {fmtDate(m.handledAt)}</span>}
+              </div>
+              <div className="whitespace-pre-line text-muted">{m.message}</div>
+            </div>
+          )) : <p className="text-sm text-muted">{showHandled ? "Nothing handled yet." : "No messages waiting."}</p>}
+        </Card>
       </div>
     </div>
   );
