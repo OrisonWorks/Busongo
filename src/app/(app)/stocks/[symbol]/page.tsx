@@ -74,7 +74,7 @@ export default async function Page({ params }: { params: Promise<{ symbol: strin
       <Card className="mt-4" title="Price chart" action={<span className="text-xs text-muted">{crypto ? "Daily OHLC" : "Close-to-close candles"} · SMA 20 / 50</span>}>
         {bars.length > 1 ? <PriceChart bars={bars} overlays={[{ name: "SMA20", color: "#38bdf8", data: sma(20) }, { name: "SMA50", color: "#f59e0b", data: sma(50) }]} /> : <div className="py-20 text-center text-sm text-muted">Only {bars.length} session stored so far. The chart fills in as daily data accumulates.</div>}
       </Card>
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         <Card title="Returns">
           <table className="data"><tbody>
             {[["1 week", 5], ["1 month", 21], ["3 months", 63], ["6 months", 126], ["1 year", 252], ["3 years", 756]].map(([l, n]) => <tr key={l}><td>{l}</td><td className="r"><Chg v={ret(n as number)} /></td></tr>)}

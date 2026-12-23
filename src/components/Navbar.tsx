@@ -6,6 +6,7 @@ import { brand } from "@/config/brand";
 import { PRODUCTS, RESOURCES, SOLUTIONS, type NavItem } from "@/config/nav";
 import { PAYMENTS_ENABLED } from "@/config/features";
 import A11yMenu from "./A11yMenu";
+import SearchPalette from "./SearchPalette";
 
 function Menu({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
@@ -57,7 +58,7 @@ export default function Navbar({ user, lang = "en" }: { user: { name: string | n
           {PAYMENTS_ENABLED && <Link href="/pricing" className="px-3 py-2 text-sm text-muted hover:text-fg">Pricing</Link>}
           <Link href="/market" className="px-3 py-2 text-sm text-muted hover:text-fg">Markets</Link>
         </nav>
-        <div className="ml-auto lg:ml-0"><A11yMenu lang={lang} /></div>
+        <div className="ml-auto flex items-center gap-2 lg:ml-0"><SearchPalette /><A11yMenu lang={lang} /></div>
         <div className="hidden items-center gap-2 lg:flex">
           {user ? (
             <>
