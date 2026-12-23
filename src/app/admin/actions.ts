@@ -132,3 +132,37 @@ export async function extractFundamentalsAction(_: ExtractState, fd: FormData): 
     return { error: `Extraction failed: ${String(err).slice(0, 160)}` };
   }
 }
+
+// ---- Review queue: a person checks what the AI wrote before it stands. ----
+const reviewedSource = (s: string) => (s.endsWith("-reviewed") ? s : `${s}-reviewed`);
+
+export async function saveBriefAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const content = String(fd.get("content") || "").trim();
+  if (content.length < 40) return { error: "The brief is too short to publish." };
+  if (content.length > 6000) return { error: "Keep the brief under 6,000 characters." };
+  const b = await prisma.dailyBrief.findUnique({ where: { id } });
+  if (!b) return { error: "That brief no longer exists." };
+  await prisma.dailyBrief.update({ where: { id }, data: { content, source: reviewedSource(b.source) } });
+  revalidatePath("/admin/review");
+  revalidatePath("/", "layout");
+  return { ok: "Brief saved and marked as checked." };
+}
+
+export async function saveSummaryAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const summary = String(fd.get("summary") || "").trim();
+  if (summary.length > 3000) return { error: "Keep the summary under 3,000 characters." };
+  await prisma.announcement.update({ where: { id }, data: { summary: summary || null, summarizedAt: new Date() } });
+  revalidatePath("/admin/review");
+  revalidatePath("/sens");
+  return { ok: summary ? "Summary saved." : "Summary removed; it won't be rewritten automatically." };
+}
+
+/** Clears a summary and lets the next "Summarise SENS (AI)" run write it again. */
+export async function redoSummaryAction(id: string) {
+  await requireAdmin();
+  await prisma.announcement.update({ where: { id }, data: { summary: null, summarizedAt: null } });
+  revalidatePath("/admin/review");
+  revalidatePath("/sens");
+}

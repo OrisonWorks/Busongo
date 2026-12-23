@@ -16,9 +16,9 @@ export default async function Page() {
       <PageHeader title="Relative Strength" subtitle="Which shares are doing better than the market average (LASI) over different periods." />
       <ToolTabs active="/tools/relative-strength" />
       <DataNotice need={63} />
-      <Card><table className="data"><thead><tr><th>Symbol</th>{W.map(([, l]) => <th key={l} className="r">{l}</th>)}{W.map(([, l]) => <th key={"x" + l} className="r">vs LASI {l}</th>)}</tr></thead>
+      <Card><div className="overflow-x-auto"><table className="data"><thead><tr><th>Symbol</th>{W.map(([, l]) => <th key={l} className="r">{l}</th>)}{W.map(([, l]) => <th key={"x" + l} className="r">vs LASI {l}</th>)}</tr></thead>
         <tbody><tr className="font-semibold"><td>LASI</td>{W.map(([n]) => <td key={n} className="r"><Chg v={r(li, n)} /></td>)}{W.map(([n]) => <td key={"x" + n} />)}</tr>
-          {rows.map((x) => <tr key={x.s}><td><Link href={`/stocks/${x.s}`} className="text-brand">{x.s}</Link></td>{x.rets.map((v, i) => <td key={i} className="r"><Chg v={v} /></td>)}{x.rets.map((v, i) => { const l = r(li, W[i][0]); return <td key={"x" + i} className="r"><Chg v={v != null && l != null ? v - l : null} /></td>; })}</tr>)}</tbody></table></Card>
+          {rows.map((x) => <tr key={x.s}><td><Link href={`/stocks/${x.s}`} className="text-brand">{x.s}</Link></td>{x.rets.map((v, i) => <td key={i} className="r"><Chg v={v} /></td>)}{x.rets.map((v, i) => { const l = r(li, W[i][0]); return <td key={"x" + i} className="r"><Chg v={v != null && l != null ? v - l : null} /></td>; })}</tr>)}</tbody></table></div></Card>
     </div>
   );
 }

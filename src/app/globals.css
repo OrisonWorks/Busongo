@@ -47,7 +47,7 @@ html[data-theme="light"] .prose-dark strong { color: var(--fg); }
 html[data-theme="light"] .btn-primary { color: #ffffff; }
 body { background: var(--bg); color: var(--fg); font-family: var(--font-sans), system-ui, sans-serif; }
 .num { font-variant-numeric: tabular-nums; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 0.875rem; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 0.875rem; min-width: 0; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: .6rem; padding: .55rem 1rem; font-weight: 600; font-size: .875rem; transition: all .15s; }
 .btn-primary { background: var(--brand); color: #04120c; }
 .btn-primary:hover { filter: brightness(1.1); }
@@ -59,6 +59,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-sans), s
 table.data { width: 100%; font-size: .8125rem; border-collapse: collapse; }
 table.data th { text-align: left; font-weight: 500; color: var(--muted); padding: .5rem .75rem; border-bottom: 1px solid var(--line); white-space: nowrap; position: sticky; top: 0; background: var(--panel); }
 table.data td { padding: .5rem .75rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); white-space: nowrap; }
+table.data td.whitespace-normal, table.data th.whitespace-normal { white-space: normal; }
 table.data tr:hover td { background: color-mix(in srgb, var(--panel-2) 70%, transparent); }
 table.data .r { text-align: right; }
 .prose-dark h2 { font-size: 1.35rem; font-weight: 700; margin: 1.75rem 0 .75rem; }
