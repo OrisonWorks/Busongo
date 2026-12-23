@@ -5,7 +5,7 @@ import { PAYMENTS_ENABLED } from "@/config/features";
 
 export default function Footer() {
   return (
-    <footer className="mt-16 border-t border-line">
+    <footer className="mt-16 border-t border-line pb-16 lg:pb-0">
       <div className="mx-auto grid max-w-[1400px] gap-8 px-4 py-10 md:grid-cols-6">
         <div className="md:col-span-2">
           <div className="text-lg font-bold">{brand.name}</div>

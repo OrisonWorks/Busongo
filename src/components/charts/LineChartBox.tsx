@@ -2,6 +2,19 @@
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useSyncExternalStore } from "react";
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
+// "2026-07-17" reads better as "17 Jul" on an axis, or "Jul '26" when the chart spans over a year.
+export const dateTick = (v: unknown, long = false) => {
+  const m = typeof v === "string" ? ISO.exec(v) : null;
+  if (!m) return String(v);
+  return long ? `${MONTHS[+m[2] - 1]} '${m[1].slice(2)}` : `${+m[3]} ${MONTHS[+m[2] - 1]}`;
+};
+const spansYear = (data: Record<string, unknown>[], x: string) => {
+  const a = data[0]?.[x], b = data.at(-1)?.[x];
+  return typeof a === "string" && typeof b === "string" && ISO.test(a) && ISO.test(b) && Math.abs(Date.parse(b) - Date.parse(a)) > 330 * 864e5;
+};
+
 const MQ = "(prefers-reduced-motion: reduce)";
 const subscribe = (cb: () => void) => { const m = window.matchMedia(MQ); m.addEventListener("change", cb); const o = new MutationObserver(cb); o.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] }); return () => { m.removeEventListener("change", cb); o.disconnect(); }; };
 const reducedMotion = () => window.matchMedia(MQ).matches || document.documentElement.dataset.motion === "reduce";
@@ -20,7 +33,7 @@ export function LineChartBox({ data, x, lines, height = 300, unit = "", area = f
     <ResponsiveContainer width="100%" height={height}>
       <C data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }} accessibilityLayer={false}>
         <CartesianGrid stroke="#162036" vertical={false} />
-        <XAxis dataKey={x} stroke="#8a96b0" fontSize={11} tickLine={false} type={numericX ? "number" : "category"} domain={numericX ? ["dataMin", "dataMax"] : undefined} minTickGap={24} />
+        <XAxis dataKey={x} stroke="#8a96b0" fontSize={11} tickLine={false} type={numericX ? "number" : "category"} domain={numericX ? ["dataMin", "dataMax"] : undefined} minTickGap={24} tickFormatter={(v) => dateTick(v, spansYear(data, x))} />
         <YAxis stroke="#8a96b0" fontSize={11} tickLine={false} width={56} unit={unit} domain={["auto", "auto"]} />
         <Tooltip {...tip} />
         {lines.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} />}
