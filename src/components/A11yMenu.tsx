@@ -4,18 +4,27 @@ import { useRouter } from "next/navigation";
 import { LOCALES } from "@/lib/i18n";
 import { setLang } from "./LanguageSwitcher";
 
-type Prefs = { text?: "lg" | "xl"; contrast?: boolean; motion?: boolean; theme?: "light" | "dark" };
+export type Prefs = { text?: "lg" | "xl"; contrast?: boolean; motion?: boolean; theme?: "light" | "dark" };
 const KEY = "busongo-a11y";
-const read = (): Prefs => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
+export const THEME_EVENT = "busongo-theme";
+export const readPrefs = (): Prefs => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
+const read = readPrefs;
+/** No saved theme means "follow the device". */
+export const systemTheme = (): "light" | "dark" => (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+export function savePrefs(p: Prefs) {
+  localStorage.setItem(KEY, JSON.stringify(p));
+  apply(p);
+  window.dispatchEvent(new Event(THEME_EVENT));
+}
 function apply(p: Prefs) {
   const d = document.documentElement;
   if (p.text) d.dataset.text = p.text; else delete d.dataset.text;
   if (p.contrast) d.dataset.contrast = "high"; else delete d.dataset.contrast;
   if (p.motion) d.dataset.motion = "reduce"; else delete d.dataset.motion;
-  if (p.theme) d.dataset.theme = p.theme; else delete d.dataset.theme;
+  d.dataset.theme = p.theme ?? systemTheme();
 }
 /** Runs before paint (inlined in the root layout) so saved settings don't flash. */
-export const A11Y_BOOT = `try{var p=JSON.parse(localStorage.getItem("${KEY}")||"{}"),d=document.documentElement;if(p.text)d.dataset.text=p.text;if(p.contrast)d.dataset.contrast="high";if(p.motion)d.dataset.motion="reduce";if(p.theme)d.dataset.theme=p.theme}catch(e){}`;
+export const A11Y_BOOT = `try{var p=JSON.parse(localStorage.getItem("${KEY}")||"{}"),d=document.documentElement;if(p.text)d.dataset.text=p.text;if(p.contrast)d.dataset.contrast="high";if(p.motion)d.dataset.motion="reduce";d.dataset.theme=p.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){}`;
 
 export default function A11yMenu({ lang }: { lang: string }) {
   const [open, setOpen] = useState(false);
@@ -29,7 +38,7 @@ export default function A11yMenu({ lang }: { lang: string }) {
     document.addEventListener("pointerdown", close);
     return () => { document.removeEventListener("keydown", close); document.removeEventListener("pointerdown", close); };
   }, [open]);
-  const update = (n: Prefs) => { setP(n); localStorage.setItem(KEY, JSON.stringify(n)); apply(n); };
+  const update = (n: Prefs) => { setP(n); savePrefs(n); };
   const sizes = [["", "A"], ["lg", "A+"], ["xl", "A++"]] as const;
   return (
     <div ref={ref} className="relative">
@@ -49,8 +58,8 @@ export default function A11yMenu({ lang }: { lang: string }) {
           <fieldset>
             <legend className="label text-sm">Theme</legend>
             <div className="flex gap-2">
-              {[["dark", "Dark"], ["light", "Light"]].map(([v, l]) => (
-                <button key={v} type="button" aria-pressed={(p.theme ?? "dark") === v} onClick={() => update({ ...p, theme: v as Prefs["theme"] })} className={`btn flex-1 ${(p.theme ?? "dark") === v ? "btn-primary" : "btn-ghost"}`}>{l}</button>
+              {[["", "Device"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) => (
+                <button key={v} type="button" aria-pressed={(p.theme ?? "") === v} onClick={() => update({ ...p, theme: (v || undefined) as Prefs["theme"] })} className={`btn flex-1 ${(p.theme ?? "") === v ? "btn-primary" : "btn-ghost"}`}>{l}</button>
               ))}
             </div>
           </fieldset>
