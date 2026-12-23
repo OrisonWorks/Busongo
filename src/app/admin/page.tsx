@@ -7,7 +7,7 @@ import { fmtDate } from "@/lib/format";
 import { setMessageHandled, addCorporateAction, importFundamentalsAction, importLusePasteAction, importPricesAction, runIngest, setPlan } from "./actions";
 import FundamentalsExtractor from "./FundamentalsExtractor";
 import { aiConfigured } from "@/lib/ai";
-import { PAYMENTS_ENABLED, WEB3_ENABLED } from "@/config/features";
+import { CRYPTO_ENABLED, PAYMENTS_ENABLED, WEB3_ENABLED } from "@/config/features";
 import { expectedLuseSession, MIN_SESSION_PRICE_BARS } from "@/lib/luse-due";
 import Link from "next/link";
 import { dataHealth, lastRuns } from "@/lib/data-health";
@@ -47,6 +47,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
     q ? prisma.user.count({ where: userWhere }) : Promise.resolve(0),
     prisma.contactMessage.count({ where: { handledAt: null } }),
   ]);
+  const since30 = new Date(now.getTime() - 30 * 864e5);
+  const [watchers, alertsActive, alertsFired30, backtests30, topWatched] = await Promise.all([
+    prisma.watchItem.groupBy({ by: ["userId"] }).then((r) => r.length),
+    prisma.alert.count({ where: { active: true } }),
+    prisma.alert.count({ where: { triggeredAt: { gte: since30 } } }),
+    prisma.backtestRun.count({ where: { createdAt: { gte: since30 } } }),
+    prisma.watchItem.groupBy({ by: ["symbol"], _count: { symbol: true }, orderBy: { _count: { symbol: "desc" } }, take: 8 }),
+  ]);
   const expected = expectedLuseSession(new Date());
   const luseDue = !ds.equityLast || ds.equityLast < expected.toISOString().slice(0, 10);
   const latestBars = !luseDue && ds.equityLast ? await prisma.priceBar.count({ where: { date: new Date(`${ds.equityLast}T00:00:00Z`), security: { assetClass: "EQUITY" } } }) : 0;
@@ -73,9 +81,25 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <div className="grid gap-3 sm:grid-cols-4">
         <Stat label="Users" value={nUsers} sub={`+${new7} this week · +${new30} in 30 days · ${nUsers ? Math.round((verified / nUsers) * 100) : 0}% confirmed`} />
         <Stat label="LuSE sessions stored" value={ds.equitySessions} sub={`${fmtDate(ds.equityFirst)} → ${fmtDate(ds.equityLast)}`} />
-        <Stat label="Latest crypto bar" value={fmtDate(ds.cryptoLast)} />
+        {CRYPTO_ENABLED ? <Stat label="Latest crypto bar" value={fmtDate(ds.cryptoLast)} /> : <Stat label="Using a watchlist" value={watchers} sub={`${nUsers ? Math.round((watchers / nUsers) * 100) : 0}% of users · ${alertsActive} alerts active`} />}
         {PAYMENTS_ENABLED ? <Stat label="Recent revenue" value={`K${paid.toFixed(2)}`} sub={`last 20 payments${paidStable ? ` · plus $${paidStable.toFixed(2)} in stablecoins` : ""}`} /> : <Stat label="Latest LuSE prices" value={fmtDate(ds.equityLast)} sub={luseDue ? `${fmtDate(expected)} still to upload` : lusePartial ? "incomplete — paste the full page again" : "up to date"} />}
       </div>
+      <Card title="How people use Busongo" className="mt-4">
+        <div className="grid gap-4 text-sm sm:grid-cols-2">
+          <ul className="space-y-1">
+            <li className="flex justify-between"><span className="text-muted">Users with a watchlist</span><span className="num">{watchers} of {nUsers}</span></li>
+            <li className="flex justify-between"><span className="text-muted">Price alerts active</span><span className="num">{alertsActive}</span></li>
+            <li className="flex justify-between"><span className="text-muted">Alerts that fired, last 30 days</span><span className="num">{alertsFired30}</span></li>
+            <li className="flex justify-between"><span className="text-muted">Backtests run, last 30 days</span><span className="num">{backtests30}</span></li>
+          </ul>
+          <div>
+            <div className="mb-1 text-xs text-muted">Most-watched shares</div>
+            {topWatched.length ? (
+              <div className="flex flex-wrap gap-1.5">{topWatched.map((t) => <Link key={t.symbol} href={`/stocks/${t.symbol}`} className="rounded-full bg-panel2 px-2 py-0.5 text-xs hover:text-brand">{t.symbol} · {t._count.symbol}</Link>)}</div>
+            ) : <p className="text-xs text-muted">Nobody is watching a share yet.</p>}
+          </div>
+        </div>
+      </Card>
       <Card title={<span id="health">Data health</span>} className="mt-4 scroll-mt-20">
         <div className="overflow-x-auto"><table className="data">
           <thead><tr><th>Source</th><th>Latest stored</th><th>Status</th><th>Last run</th><th>What to do</th></tr></thead>
