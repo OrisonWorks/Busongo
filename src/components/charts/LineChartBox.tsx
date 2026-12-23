@@ -18,7 +18,7 @@ export function LineChartBox({ data, x, lines, height = 300, unit = "", area = f
     <div className={typeof height === "string" ? "h-full" : undefined}>
     <div aria-hidden="true" className={typeof height === "string" ? "h-full" : undefined}>
     <ResponsiveContainer width="100%" height={height}>
-      <C data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+      <C data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }} accessibilityLayer={false}>
         <CartesianGrid stroke="#162036" vertical={false} />
         <XAxis dataKey={x} stroke="#8a96b0" fontSize={11} tickLine={false} type={numericX ? "number" : "category"} domain={numericX ? ["dataMin", "dataMax"] : undefined} minTickGap={24} />
         <YAxis stroke="#8a96b0" fontSize={11} tickLine={false} width={56} unit={unit} domain={["auto", "auto"]} />

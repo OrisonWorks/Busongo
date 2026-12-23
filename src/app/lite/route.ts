@@ -27,11 +27,11 @@ ${cards.map((x) => `<h2>${esc(x.title)}</h2><p class="b">${esc(x.big)}</p><p>${e
   } catch {
     body = `<p>${tt("noData")}</p>`;
   }
-  const html = `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${tt("title")} | ${esc(brand.name)}</title><meta name="description" content="${tt("subtitle")}">
+  const html = `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${tt("title")} (text only) | ${esc(brand.name)}</title><meta name="description" content="${tt("subtitle")}">
 <style>body{font:18px/1.5 system-ui,sans-serif;max-width:40em;margin:0 auto;padding:1em;background:#fff;color:#111}h1{font-size:1.6em;margin:.2em 0}h2{font-size:1.15em;margin:1.4em 0 0;border-top:1px solid #ccc;padding-top:.8em}.b{font-size:1.8em;font-weight:700;margin:0}.m{color:#555}.n{background:#fff4d6;padding:.5em}a{color:#06603f}summary{color:#06603f}nav a{margin-right:.6em}</style></head>
-<body><p><a href="/">${esc(brand.name)}</a></p><h1>${tt("title")}</h1><p>${tt("subtitle")}</p>
+<body><header><p><a href="/">${esc(brand.name)}</a></p></header><main><h1>${tt("title")}</h1><p>${tt("subtitle")}</p>
 <nav aria-label="${tt("language")}">${LOCALES.map((x) => (x.code === l ? `<b>${x.name}</b>` : `<a href="/lite?lang=${x.code}" hreflang="${x.code}">${x.name}</a>`)).join(" ")}</nav>
 ${body}
-<p class="m">${tt("disclaimer")} ${tt("source")}</p><p><a href="/kwacha-today">${esc(brand.name)} — ${tt("title")}</a></p></body></html>`;
+</main><footer><p class="m">${tt("disclaimer")} ${tt("source")}</p><p><a href="/kwacha-today">${esc(brand.name)} — ${tt("title")}</a></p></footer></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, max-age=300", vary: "Cookie" } });
 }

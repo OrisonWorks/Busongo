@@ -32,7 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <form className="card mb-4 flex flex-wrap items-end gap-2 p-3">
         {Array.from({ length: MAX }, (_, i) => (
           <div key={i}><label className="label">{i < 2 ? `Stock ${i + 1}` : `+ ${i + 1}`}</label>
-            <select name="s" defaultValue={valid[i] ?? ""} className="input w-40"><option value="">—</option>{secs.map((x) => <option key={x.symbol} value={x.symbol}>{x.symbol} · {x.name}</option>)}</select></div>
+            <select name="s" aria-label={i < 2 ? `Stock ${i + 1}` : `Stock ${i + 1} (optional)`} defaultValue={valid[i] ?? ""} className="input w-40"><option value="">—</option>{secs.map((x) => <option key={x.symbol} value={x.symbol}>{x.symbol} · {x.name}</option>)}</select></div>
         ))}
         <button className="btn btn-primary">Compare</button>
       </form>

@@ -36,8 +36,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
               </ol>
               <ActionForm action={confirmStablePayment} submit="Verify payment" className="space-y-2">
                 <input type="hidden" name="ref" value={p.reference} />
-                <div><label className="label">Paid from (NEAR account)</label><input name="sender" defaultValue={u.nearAccountId ?? ""} placeholder="yourname.testnet" className="input" required /></div>
-                <div><label className="label">Transaction hash</label><input name="txHash" placeholder="e.g. 78xbSGoZ…" className="input" required /></div>
+                <div><label className="label">Paid from (NEAR account)</label><input aria-label="Paid from (NEAR account)" name="sender" defaultValue={u.nearAccountId ?? ""} placeholder="yourname.testnet" className="input" required /></div>
+                <div><label className="label">Transaction hash</label><input aria-label="Transaction hash" name="txHash" placeholder="e.g. 78xbSGoZ…" className="input" required /></div>
               </ActionForm>
             </div>}
             {p.provider !== "near" && p.status === "pending" && <p className="mt-3 text-sm">Approve the Mobile Money prompt on your phone, then <Link href={`/payment?ref=${ref}`} className="text-brand">refresh this page</Link>.</p>}
@@ -55,18 +55,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       {pv.id === "sandbox" && <div className="mb-3 rounded border border-amber-500/30 bg-amber-500/10 p-2 text-xs text-amber-200">Test mode: no real money is charged.</div>}
       <Card>
         <ActionForm action={startPayment} submit="Pay with Mobile Money" className="space-y-3">
-          <div><label className="label">Plan</label><select name="plan" defaultValue={P.id} className="input"><option value="ADVANCED">Advanced · K{PLANS.ADVANCED.priceZmw}/mo</option><option value="PRO">Pro · K{PLANS.PRO.priceZmw}/mo</option></select></div>
-          <div><label className="label">Billing period</label><select name="months" className="input"><option value="1">1 month</option><option value="3">3 months (5% off)</option><option value="6">6 months (10% off)</option><option value="12">12 months (20% off)</option></select></div>
-          <div><label className="label">Mobile Money number</label><input name="phone" defaultValue={u.phone ?? ""} placeholder="0961234567" className="input" required /></div>
-          <div><label className="label">Network</label><select name="network" className="input"><option value="">Detect from number</option><option value="MTN">MTN MoMo</option><option value="AIRTEL">Airtel Money</option><option value="ZAMTEL">Zamtel Kwacha</option></select></div>
+          <div><label className="label">Plan</label><select aria-label="Plan" name="plan" defaultValue={P.id} className="input"><option value="ADVANCED">Advanced · K{PLANS.ADVANCED.priceZmw}/mo</option><option value="PRO">Pro · K{PLANS.PRO.priceZmw}/mo</option></select></div>
+          <div><label className="label">Billing period</label><select aria-label="Billing period" name="months" className="input"><option value="1">1 month</option><option value="3">3 months (5% off)</option><option value="6">6 months (10% off)</option><option value="12">12 months (20% off)</option></select></div>
+          <div><label className="label">Mobile Money number</label><input aria-label="Mobile Money number" name="phone" defaultValue={u.phone ?? ""} placeholder="0961234567" className="input" required /></div>
+          <div><label className="label">Network</label><select aria-label="Network" name="network" className="input"><option value="">Detect from number</option><option value="MTN">MTN MoMo</option><option value="AIRTEL">Airtel Money</option><option value="ZAMTEL">Zamtel Kwacha</option></select></div>
         </ActionForm>
       </Card>
       {stablePaymentsEnabled() && <Card title="Or pay with stablecoins on NEAR" className="mt-4">
         <p className="mb-3 text-xs text-muted">Priced at the latest BoZ USD/ZMW rate. You pay straight from your wallet; Busongo never holds your keys. {NEAR.network === "testnet" && "Testnet: use test tokens only."}</p>
         <ActionForm action={startStablePayment} submit="Continue with stablecoin" className="space-y-3">
-          <div><label className="label">Plan</label><select name="plan" defaultValue={P.id} className="input"><option value="ADVANCED">Advanced</option><option value="PRO">Pro</option></select></div>
-          <div><label className="label">Billing period</label><select name="months" className="input"><option value="1">1 month</option><option value="3">3 months (5% off)</option><option value="6">6 months (10% off)</option><option value="12">12 months (20% off)</option></select></div>
-          <div><label className="label">Token</label><select name="token" className="input"><option value="USDC">USDC</option><option value="USDT">USDT</option></select></div>
+          <div><label className="label">Plan</label><select aria-label="Plan" name="plan" defaultValue={P.id} className="input"><option value="ADVANCED">Advanced</option><option value="PRO">Pro</option></select></div>
+          <div><label className="label">Billing period</label><select aria-label="Billing period" name="months" className="input"><option value="1">1 month</option><option value="3">3 months (5% off)</option><option value="6">6 months (10% off)</option><option value="12">12 months (20% off)</option></select></div>
+          <div><label className="label">Token</label><select aria-label="Token" name="token" className="input"><option value="USDC">USDC</option><option value="USDT">USDT</option></select></div>
         </ActionForm>
       </Card>}
     </div>

@@ -13,11 +13,15 @@ import Link from "next/link";
 import { dataHealth, lastRuns } from "@/lib/data-health";
 
 export const metadata = { title: "Admin" };
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; runs?: string }> }) {
   await requireAdmin();
+  const sp = await searchParams;
+  const q = (sp.q || "").trim().slice(0, 80);
+  const onlyFailed = sp.runs === "errors";
+  const userWhere = q ? { OR: [{ email: { contains: q, mode: "insensitive" as const } }, { name: { contains: q, mode: "insensitive" as const } }, { phone: { contains: q } }] } : {};
   const [runs, users, nUsers, pays, msgs, ds, syms] = await Promise.all([
-    prisma.ingestRun.findMany({ orderBy: { startedAt: "desc" }, take: 15 }),
-    prisma.user.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
+    prisma.ingestRun.findMany({ where: onlyFailed ? { status: "error" } : {}, orderBy: { startedAt: "desc" }, take: 15 }),
+    prisma.user.findMany({ where: userWhere, orderBy: { createdAt: "desc" }, take: 50 }),
     prisma.user.count(),
     prisma.payment.findMany({ orderBy: { createdAt: "desc" }, take: 20, include: { user: true } }),
     prisma.contactMessage.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
@@ -34,6 +38,12 @@ export default async function Page() {
     prisma.ingestRun.findMany({ where: { startedAt: { gte: new Date(now.getTime() - 14 * 864e5) } }, orderBy: { startedAt: "desc" }, take: 300, select: { source: true, status: true, startedAt: true, message: true } }),
     prisma.dailyBrief.count({ where: { source: "ai", date: { gte: new Date(now.getTime() - 7 * 864e5) } } }),
     prisma.announcement.count({ where: { summarizedAt: null, url: { not: null } } }),
+  ]);
+  const [new7, new30, verified, matched] = await Promise.all([
+    prisma.user.count({ where: { createdAt: { gte: new Date(now.getTime() - 7 * 864e5) } } }),
+    prisma.user.count({ where: { createdAt: { gte: new Date(now.getTime() - 30 * 864e5) } } }),
+    prisma.user.count({ where: { emailVerified: { not: null } } }),
+    q ? prisma.user.count({ where: userWhere }) : Promise.resolve(0),
   ]);
   const expected = expectedLuseSession(new Date());
   const luseDue = !ds.equityLast || ds.equityLast < expected.toISOString().slice(0, 10);
@@ -59,7 +69,7 @@ export default async function Page() {
         <Link href="/admin/review" className="rounded-full border border-brand px-3 py-1 text-brand">Review AI writing{uncheckedBriefs + sensWaiting ? ` (${[uncheckedBriefs && `${uncheckedBriefs} brief${uncheckedBriefs === 1 ? "" : "s"} to check`, sensWaiting && `${sensWaiting} SENS waiting`].filter(Boolean).join(" · ")})` : ""}</Link>
       </nav>
       <div className="grid gap-3 sm:grid-cols-4">
-        <Stat label="Users" value={nUsers} />
+        <Stat label="Users" value={nUsers} sub={`+${new7} this week · +${new30} in 30 days · ${nUsers ? Math.round((verified / nUsers) * 100) : 0}% confirmed`} />
         <Stat label="LuSE sessions stored" value={ds.equitySessions} sub={`${fmtDate(ds.equityFirst)} → ${fmtDate(ds.equityLast)}`} />
         <Stat label="Latest crypto bar" value={fmtDate(ds.cryptoLast)} />
         {PAYMENTS_ENABLED ? <Stat label="Recent revenue" value={`K${paid.toFixed(2)}`} sub={`last 20 payments${paidStable ? ` · plus $${paidStable.toFixed(2)} in stablecoins` : ""}`} /> : <Stat label="Latest LuSE prices" value={fmtDate(ds.equityLast)} sub={luseDue ? `${fmtDate(expected)} still to upload` : lusePartial ? "incomplete — paste the full page again" : "up to date"} />}
@@ -104,8 +114,10 @@ export default async function Page() {
         <p className="mt-2 text-xs text-muted">Reminders: when prices are missing, GitHub opens a &quot;luse-upload&quot; issue and mentions you at 17:05 and 08:30 Lusaka time, and closes it once they&apos;re in. For older days, use the CSV import below.</p>
       </Card>
       <Card title={<span id="ingestion">Ingestion</span>} className="mt-4">
-        <div className="mb-3 flex gap-2">{(["boz", "crypto", "p2p", "defi", "brief", "sens-ai", "proofs", "roadmap"] as const).filter((j) => WEB3_ENABLED || (j !== "proofs" && j !== "roadmap")).map((j) => <form key={j} action={runIngest.bind(null, j)}><button className="btn btn-ghost">{j === "brief" ? "Generate daily brief" : j === "sens-ai" ? "Summarise SENS (AI)" : j === "proofs" ? "Record market data on ledger" : j === "roadmap" ? "Record roadmap tally on ledger" : `Run ${j.toUpperCase()} now`}</button></form>)}</div>
-        <table className="data"><thead><tr><th>Started</th><th>Source</th><th>Status</th><th>Message</th></tr></thead><tbody>{runs.map((r) => <tr key={r.id}><td>{r.startedAt.toISOString().slice(0, 16).replace("T", " ")}</td><td>{r.source}</td><td><Badge color={r.status === "ok" ? "green" : r.status === "error" ? "red" : "amber"}>{r.status}</Badge></td><td className="max-w-[480px] truncate text-xs text-muted">{r.message}</td></tr>)}</tbody></table>
+        <div className="mb-3 flex flex-wrap gap-2">{(["boz", "crypto", "p2p", "defi", "brief", "sens-ai", "proofs", "roadmap"] as const).filter((j) => WEB3_ENABLED || (j !== "proofs" && j !== "roadmap")).map((j) => <form key={j} action={runIngest.bind(null, j)}><button className="btn btn-ghost">{j === "brief" ? "Generate daily brief" : j === "sens-ai" ? "Summarise SENS (AI)" : j === "proofs" ? "Record market data on ledger" : j === "roadmap" ? "Record roadmap tally on ledger" : `Run ${j.toUpperCase()} now`}</button></form>)}</div>
+        <p className="mb-2 text-xs">{onlyFailed ? <>Showing failed runs only · <a href="/admin#ingestion" className="text-brand underline">show all</a></> : <a href="/admin?runs=errors#ingestion" className="text-brand underline">Show failed runs only</a>}</p>
+        <div className="overflow-x-auto"><table className="data"><thead><tr><th>Started</th><th>Source</th><th>Status</th><th>Message</th></tr></thead><tbody>{runs.map((r) => <tr key={r.id}><td>{r.startedAt.toISOString().slice(0, 16).replace("T", " ")}</td><td>{r.source}</td><td><Badge color={r.status === "ok" ? "green" : r.status === "error" ? "red" : "amber"}>{r.status}</Badge></td><td className="max-w-[480px] truncate text-xs text-muted" title={r.message ?? ""}>{r.message}</td></tr>)}</tbody></table></div>
+        {!runs.length && <p className="text-sm text-muted">{onlyFailed ? "No failed runs. " : "No runs yet."}</p>}
       </Card>
       <div id="imports" className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card title="Import price history (CSV)">
@@ -130,7 +142,14 @@ export default async function Page() {
           <input name="notes" placeholder="Notes" className="input" />
         </ActionForm>
       </Card>
-      <Card title={<span id="users">Users</span>} className="mt-4"><div className="overflow-x-auto"><table className="data"><thead><tr><th>Email</th><th>Name</th><th>Phone</th><th>Plan</th><th>Expires</th><th>Joined</th><th>Set plan</th></tr></thead><tbody>
+      <Card title={<span id="users">Users</span>} className="mt-4">
+        <form action="/admin#users" className="mb-3 flex flex-wrap items-center gap-2">
+          <input name="q" defaultValue={q} placeholder="Search email, name or phone" aria-label="Search users" className="input w-72 max-w-full" />
+          <button className="btn btn-ghost">Search</button>
+          {q && <span className="text-xs text-muted">{matched} match{matched === 1 ? "" : "es"}{matched > 50 ? ", showing the newest 50" : ""} · <a href="/admin#users" className="text-brand underline">clear</a></span>}
+          {!q && nUsers > 50 && <span className="text-xs text-muted">Showing the newest 50 of {nUsers}.</span>}
+        </form>
+        <div className="overflow-x-auto"><table className="data"><thead><tr><th>Email</th><th>Name</th><th>Phone</th><th>Plan</th><th>Expires</th><th>Joined</th><th>Set plan</th></tr></thead><tbody>
         {users.map((u) => <tr key={u.id}><td>{u.email} {u.role === "ADMIN" && <Badge color="blue">admin</Badge>}</td><td>{u.name}</td><td>{u.phone}</td><td>{u.plan}</td><td>{fmtDate(u.planExpiresAt)}</td><td>{fmtDate(u.createdAt)}</td><td><form action={setPlan.bind(null, u.id)} className="flex gap-1"><select name="plan" defaultValue={u.plan} className="input w-auto py-1 text-xs"><option>FREE</option><option>ADVANCED</option><option>PRO</option></select><input name="months" type="number" defaultValue={1} className="input w-14 py-1 text-xs" /><button className="text-xs text-brand">Save</button></form></td></tr>)}
       </tbody></table></div></Card>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">

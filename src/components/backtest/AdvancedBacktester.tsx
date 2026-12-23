@@ -20,7 +20,7 @@ export default function AdvancedBacktester({ symbols, signedIn, initial }: { sym
   const n = (s: string) => (s === "" ? null : +s);
   const cfg = () => ({ symbols: sel, entry, exit, entryJoin: ej, exitJoin: xj, capital: o.capital, positionPct: o.positionPct, stopLossPct: n(o.stopLossPct), takeProfitPct: n(o.takeProfitPct), trailingStopPct: n(o.trailingStopPct), maxHoldDays: n(o.maxHoldDays), minHoldDays: n(o.minHoldDays), from: o.from || undefined, to: o.to || undefined, ...(o.feeRate ? { feeRate: +o.feeRate / 100 } : {}) });
   const field = (k: keyof typeof o, label: string, type = "number") => (
-    <div><label className="label">{label}</label><input type={type} className="input" value={o[k]} placeholder="none" onChange={(e) => setO({ ...o, [k]: type === "number" && (k === "capital" || k === "positionPct") ? +e.target.value : e.target.value })} /></div>
+    <div><label className="label">{label}</label><input aria-label={label} type={type} className="input" value={o[k]} placeholder="none" onChange={(e) => setO({ ...o, [k]: type === "number" && (k === "capital" || k === "positionPct") ? +e.target.value : e.target.value })} /></div>
   );
   return (
     <div className="space-y-4">

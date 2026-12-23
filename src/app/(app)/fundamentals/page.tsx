@@ -38,10 +38,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <PageHeader title="Fundamentals Screener" subtitle="What each LuSE company earns and owns, from its published yearly results — and whether its share price looks high or low against that." />
       {covered < secs.length && <Notice>Financial statements are loaded for {covered} of {secs.length} companies. The rest are added from SENS results announcements as they are captured.</Notice>}
       <form className="card mb-4 flex flex-wrap items-end gap-2 p-3">
-        <div><label className="label">Max P/E</label><input name="maxPe" defaultValue={sp.maxPe} type="number" step="any" className="input w-28" /></div>
-        <div><label className="label">Min div. yield %</label><input name="minDy" defaultValue={sp.minDy} type="number" step="any" className="input w-28" /></div>
-        <div><label className="label">Min ROE %</label><input name="minRoe" defaultValue={sp.minRoe} type="number" step="any" className="input w-28" /></div>
-        <div><label className="label">Sort by</label><select name="sort" defaultValue={sort} className="input"><option value="marketCap">Market cap</option>{COLS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+        <div><label className="label">Max P/E</label><input aria-label="Max P/E" name="maxPe" defaultValue={sp.maxPe} type="number" step="any" className="input w-28" /></div>
+        <div><label className="label">Min div. yield %</label><input aria-label="Min div. yield %" name="minDy" defaultValue={sp.minDy} type="number" step="any" className="input w-28" /></div>
+        <div><label className="label">Min ROE %</label><input aria-label="Min ROE %" name="minRoe" defaultValue={sp.minRoe} type="number" step="any" className="input w-28" /></div>
+        <div><label className="label">Sort by</label><select aria-label="Sort by" name="sort" defaultValue={sort} className="input"><option value="marketCap">Market cap</option>{COLS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
         <button className="btn btn-primary">Screen</button>
       </form>
       <Card><div className="overflow-x-auto"><table className="data"><thead><tr><th>Symbol</th><th>Sector</th><th className="r">Price</th><th className="r"><Glossed k="marketcap">Mkt cap</Glossed></th>{COLS.map(([k, l]) => <th key={k} className="r">{TERM[l as keyof typeof TERM] ? <Glossed k={TERM[l as keyof typeof TERM]}>{l}</Glossed> : l}</th>)}<th>FY</th></tr></thead>
