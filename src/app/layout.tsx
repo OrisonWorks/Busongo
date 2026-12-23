@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import MobileTabBar from "@/components/MobileTabBar";
 import HideOnEmbed from "@/components/HideOnEmbed";
 import { brand } from "@/config/brand";
 import { getUser } from "@/lib/auth";
@@ -37,7 +38,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <HideOnEmbed><a href="#main" className="skip-link">Skip to main content</a></HideOnEmbed>
         <HideOnEmbed><Navbar user={user ? { name: user.name, email: user.email, plan: user.plan, role: user.role } : null} lang={lang} /></HideOnEmbed>
         <main id="main" tabIndex={-1}>{children}</main>
-        <HideOnEmbed><Footer /></HideOnEmbed>
+        <HideOnEmbed><Footer /><MobileTabBar /></HideOnEmbed>
       </body>
     </html>
   );

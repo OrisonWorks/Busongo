@@ -4,6 +4,7 @@ import { PRODUCTS } from "@/config/nav";
 import { PLANS, PLAN_ORDER } from "@/config/plans";
 import { getIndex, getQuotes, latestMacro, breadth } from "@/lib/market";
 import { yieldCurve } from "@/lib/fixed-income";
+import { movers as sessionMovers } from "@/lib/dashboard";
 import { Chg } from "@/components/ui";
 import { fmt, kwacha, fmtDate } from "@/lib/format";
 import { LineChartBox } from "@/components/charts/LineChartBox";
@@ -14,7 +15,9 @@ export const revalidate = 600;
 export default async function Home() {
   const [quotes, lasi, macro, curve] = await Promise.all([getQuotes("EQUITY"), getIndex("LASI"), latestMacro(), yieldCurve()]);
   const l = lasi.at(-1);
-  const movers = quotes.filter((q) => q.changePct != null).sort((a, b) => Math.abs(b.changePct!) - Math.abs(a.changePct!)).slice(0, 6);
+  // Biggest moves from the latest session only, so a stale price never shows as "today".
+  const mv = sessionMovers(quotes, 3);
+  const movers = [...mv.up, ...mv.down].sort((a, b) => Math.abs(b.changePct!) - Math.abs(a.changePct!));
   const b = breadth(quotes);
   const features = [
     { t: "No-code backtesting", d: "Build strategies from 20+ indicators, add stops and targets, and see the real result after LuSE's 1.375% fees per side.", h: "/backtester" },
@@ -28,11 +31,11 @@ export default async function Home() {
     <div>
       <section className="relative overflow-hidden border-b border-line">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,.18),transparent_60%)]" />
-        <div className="relative mx-auto grid max-w-[1400px] gap-10 px-4 py-20 lg:grid-cols-2">
+        <div className="relative mx-auto grid max-w-[1400px] gap-10 px-4 py-10 md:py-20 lg:grid-cols-2">
           <div>
             <div className="mb-4 inline-flex rounded-full border border-line px-3 py-1 text-xs text-muted">Built for the Lusaka Securities Exchange 🇿🇲</div>
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight md:text-6xl">
-              {brand.tagline.replace("#1 ", "#1 ").split(" for ")[0]} <span className="bg-gradient-to-r from-emerald-400 to-amber-400 bg-clip-text text-transparent">for Zambian markets</span>
+              {brand.tagline.split(" for ")[0]} <span className="bg-gradient-to-r from-emerald-400 to-amber-400 bg-clip-text text-transparent">for Zambian markets</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted">
               Backtest ideas on LuSE stocks without code, screen fundamentals, follow every T-bill and GRZ bond auction, and get answers from an AI analyst. Built on LuSE and Bank of Zambia data.

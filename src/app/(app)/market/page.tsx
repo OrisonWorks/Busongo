@@ -35,16 +35,18 @@ export default async function Page() {
         <Stat label="Value traded" value={kwacha(l?.valueTraded ?? b.value, 0)} sub={`${compact(l?.volume ?? b.volume)} shares`} />
         <Stat label="Trades" value={fmt(l?.trades ?? b.trades, 0)} sub={`${b.traded} counters traded`} />
         <Stat label="Breadth" value={<><span className="text-up">{b.advances}▲</span> <span className="text-down">{b.declines}▼</span> <span className="text-muted">{b.unchanged}■</span></>} />
-        <Stat label="Market cap" value={kwacha(l?.marketCap, 0)} sub={l?.marketCapExShoprite ? `ex-Shoprite ${compact(l.marketCapExShoprite)}` : undefined} />
+        <Stat label="Market cap" value={l?.marketCap != null ? `K${compact(l.marketCap)}` : "—"} sub={l?.marketCapExShoprite ? `ex-Shoprite ${compact(l.marketCapExShoprite)}` : undefined} />
         <Stat label={<>USD/ZMW<ProofBadge series="usdzmw" date={macro.USDZMW?.date} value={macro.USDZMW?.value} /></>} value={fmt(macro.USDZMW?.value, 4)} sub={`BoZ mid · ${fmtDate(macro.USDZMW?.date)}`} />
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card title="LASI history" className="lg:col-span-2">
+      <div className={`mt-4 grid gap-4 ${summary?.text ? "lg:grid-cols-3" : ""}`}>
+        <Card title="LASI history" className={summary?.text ? "lg:col-span-2" : ""}>
           {lasi.length > 1 ? <LineChartBox data={lasi} x="date" lines={[{ key: "value", name: "LASI", color: "#10b981" }]} area height={260} /> : <div className="py-16 text-center text-sm text-muted">LASI {fmt(l?.value)} on {fmtDate(l?.date)}. The chart fills in as daily sessions are stored.</div>}
         </Card>
-        <Card title="Market commentary">
-          <p className="whitespace-pre-line text-sm text-muted">{summary?.text || "No commentary published for the latest session."}</p>
-        </Card>
+        {summary?.text && (
+          <Card title="Market commentary">
+            <p className="whitespace-pre-line text-sm text-muted">{summary.text}</p>
+          </Card>
+        )}
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         {[["Top gainers", gainers], ["Top losers", losers], ["Most active (value)", active]].map(([t, rows]) => (
