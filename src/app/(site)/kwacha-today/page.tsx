@@ -12,7 +12,13 @@ import { t, type Key } from "@/lib/i18n";
 import { MESSAGES } from "@/lib/i18n/messages";
 import { fmtDate } from "@/lib/format";
 
-export const metadata = { title: "Kwacha Today", description: "The dollar, prices, government borrowing rates and the Bank of Zambia rate, explained in plain words and local languages." };
+export const metadata = {
+  title: "Kwacha Today",
+  description: "The dollar, prices, government borrowing rates and the Bank of Zambia rate, explained in plain words and local languages.",
+  // Today's dollar card, so a shared link shows the current rate.
+  openGraph: { images: [{ url: "/kwacha-today/image/dollar", width: 1080, height: 1080, alt: "Today's US dollar to kwacha rate" }] },
+  twitter: { card: "summary_large_image", images: ["/kwacha-today/image/dollar"] },
+};
 
 const ARROW = { up: "▲", down: "▼", same: "●" } as const;
 

@@ -404,6 +404,8 @@ model ContactMessage {
   email     String
   message   String
   createdAt DateTime @default(now())
+  /// Set when an admin has dealt with the message; null means it still needs a reply.
+  handledAt DateTime?
 }
 
 model BlogPost {
