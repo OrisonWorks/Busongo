@@ -1,5 +1,5 @@
 "use client";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useSyncExternalStore } from "react";
 
 const MQ = "(prefers-reduced-motion: reduce)";
@@ -10,7 +10,7 @@ const reducedMotion = () => window.matchMedia(MQ).matches || document.documentEl
 export type LineDef = { key: string; name: string; color: string; dashed?: boolean };
 const tip = { contentStyle: { background: "var(--panel)", border: "1px solid var(--line)", borderRadius: 8, fontSize: 12 }, labelStyle: { color: "var(--fg)" } };
 
-export function LineChartBox({ data, x, lines, height = 300, unit = "", area = false, numericX = false }: { data: Record<string, unknown>[]; x: string; lines: LineDef[]; height?: number | `${number}%`; unit?: string; area?: boolean; numericX?: boolean }) {
+export function LineChartBox({ data, x, lines, height = 300, unit = "", area = false, numericX = false, markers = [] }: { data: Record<string, unknown>[]; x: string; lines: LineDef[]; height?: number | `${number}%`; unit?: string; area?: boolean; numericX?: boolean; markers?: { x: string; label: string }[] }) {
   const C = area ? AreaChart : LineChart;
   const still = useSyncExternalStore(subscribe, reducedMotion, () => false);
   const recent = data.slice(-30);
@@ -24,6 +24,11 @@ export function LineChartBox({ data, x, lines, height = 300, unit = "", area = f
         <YAxis stroke="#8a96b0" fontSize={11} tickLine={false} width={56} unit={unit} domain={["auto", "auto"]} />
         <Tooltip {...tip} />
         {lines.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} />}
+        {markers.map((m) => {
+          // Labels near the right edge sit to the left of their line so they aren't cut off.
+          const right = data.findIndex((r) => r[x] === m.x) > data.length * 0.6;
+          return <ReferenceLine key={m.x} x={m.x} stroke="#f43f5e" strokeDasharray="3 3" label={{ value: m.label, position: right ? "insideTopRight" : "insideTopLeft", fill: "#f43f5e", fontSize: 10 }} />;
+        })}
         {lines.map((l) =>
           area ? (
             <Area key={l.key} dataKey={l.key} name={l.name} stroke={l.color} fill={l.color + "33"} type="monotone" dot={false} connectNulls isAnimationActive={!still} />
@@ -34,11 +39,11 @@ export function LineChartBox({ data, x, lines, height = 300, unit = "", area = f
       </C>
     </ResponsiveContainer>
     </div>
-    <table className="sr-only">
-      <caption>Chart data{data.length > recent.length ? `, latest ${recent.length} of ${data.length} points` : ""}</caption>
+    <div className="sr-only"><table>
+      <caption>Chart data{data.length > recent.length ? `, latest ${recent.length} of ${data.length} points` : ""}{markers.length ? `. Marked events: ${markers.map((m) => `${m.label} (${m.x})`).join("; ")}` : ""}</caption>
       <thead><tr><th scope="col">{x}</th>{lines.map((l) => <th key={l.key} scope="col">{l.name}</th>)}</tr></thead>
       <tbody>{recent.map((r, n) => <tr key={n}><th scope="row">{String(r[x] ?? "")}</th>{lines.map((l) => <td key={l.key}>{r[l.key] == null ? "" : `${String(r[l.key])}${unit}`}</td>)}</tr>)}</tbody>
-    </table>
+    </table></div>
     </div>
   );
 }
