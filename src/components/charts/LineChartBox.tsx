@@ -32,9 +32,9 @@ export function LineChartBox({ data, x, lines, height = 300, unit = "", area = f
     <div aria-hidden="true" className={typeof height === "string" ? "h-full" : undefined}>
     <ResponsiveContainer width="100%" height={height}>
       <C data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }} accessibilityLayer={false}>
-        <CartesianGrid stroke="#162036" vertical={false} />
-        <XAxis dataKey={x} stroke="#8a96b0" fontSize={11} tickLine={false} type={numericX ? "number" : "category"} domain={numericX ? ["dataMin", "dataMax"] : undefined} minTickGap={24} tickFormatter={(v) => dateTick(v, spansYear(data, x))} />
-        <YAxis stroke="#8a96b0" fontSize={11} tickLine={false} width={56} unit={unit} domain={["auto", "auto"]} />
+        <CartesianGrid stroke="var(--grid)" vertical={false} />
+        <XAxis dataKey={x} stroke="var(--muted)" fontSize={11} tickLine={false} type={numericX ? "number" : "category"} domain={numericX ? ["dataMin", "dataMax"] : undefined} minTickGap={24} tickFormatter={(v) => dateTick(v, spansYear(data, x))} />
+        <YAxis stroke="var(--muted)" fontSize={11} tickLine={false} width={56} unit={unit} domain={["auto", "auto"]} />
         <Tooltip {...tip} />
         {lines.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} />}
         {markers.map((m) => {
@@ -65,9 +65,9 @@ export function BarChartBox({ data, x, bars, height = 300, unit = "" }: { data: 
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-        <CartesianGrid stroke="#162036" vertical={false} />
-        <XAxis dataKey={x} stroke="#8a96b0" fontSize={11} tickLine={false} />
-        <YAxis stroke="#8a96b0" fontSize={11} tickLine={false} width={56} unit={unit} />
+        <CartesianGrid stroke="var(--grid)" vertical={false} />
+        <XAxis dataKey={x} stroke="var(--muted)" fontSize={11} tickLine={false} />
+        <YAxis stroke="var(--muted)" fontSize={11} tickLine={false} width={56} unit={unit} />
         <Tooltip {...tip} />
         {bars.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} />}
         {bars.map((b) => <Bar key={b.key} dataKey={b.key} name={b.name} fill={b.color} radius={[3, 3, 0, 0]} />)}

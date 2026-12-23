@@ -11,7 +11,7 @@ export default async function Page() {
   return (
     <div>
       <PageHeader title="Notifications"><form action={markNotificationsRead}><button className="btn btn-ghost">Mark all read</button></form></PageHeader>
-      <Card>{n.length ? n.map((x) => <div key={x.id} className={`border-b border-line/50 py-3 last:border-0 ${x.read ? "opacity-60" : ""}`}><div className="font-medium">{!x.read && "● "}{x.title}</div><div className="text-sm text-muted">{x.body}</div><div className="text-xs text-muted">{fmtDate(x.createdAt)}</div></div>) : <Empty>No notifications yet.</Empty>}</Card>
+      <Card>{n.length ? n.map((x) => <div key={x.id} className={`border-b border-line/50 py-3 last:border-0 ${x.read ? "text-muted" : ""}`}><div className="font-medium">{!x.read && "● "}{x.title}</div><div className="text-sm text-muted">{x.body}</div><div className="text-xs text-muted">{fmtDate(x.createdAt)}</div></div>) : <Empty>No notifications yet.</Empty>}</Card>
     </div>
   );
 }

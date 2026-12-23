@@ -7,12 +7,14 @@ import { PRODUCTS, RESOURCES, SOLUTIONS, type NavItem } from "@/config/nav";
 import { PAYMENTS_ENABLED } from "@/config/features";
 import A11yMenu from "./A11yMenu";
 import SearchPalette from "./SearchPalette";
+import ThemeToggle from "./ThemeToggle";
 
 function Menu({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
-    <div className="group relative">
-      <button type="button" aria-haspopup="true" className="px-3 py-2 text-sm text-muted hover:text-fg">{label} <span aria-hidden="true">▾</span></button>
-      <div className={`invisible absolute left-0 top-full z-50 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${wide ? "w-[860px]" : "w-80"}`}>
+    // The wide menu is placed against the whole header (centred, never wider than the screen); the others hang off their button.
+    <div className={`group ${wide ? "" : "relative"}`}>
+      <button type="button" aria-haspopup="true" className="whitespace-nowrap px-3 py-2 text-sm text-muted hover:text-fg">{label} <span aria-hidden="true">▾</span></button>
+      <div className={`invisible absolute top-full z-50 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${wide ? "inset-x-0 mx-auto w-[min(860px,calc(100vw-2rem))]" : "left-0 w-80"}`}>
         <div className="card p-4 shadow-2xl">{children}</div>
       </div>
     </div>
@@ -41,8 +43,8 @@ export default function Navbar({ user, unread = 0, lang = "en" }: { user: { name
     <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-[1400px] items-center gap-4 px-4">
         <Logo />
-        <nav aria-label="Main" className="hidden flex-1 items-center lg:flex">
-          <Link href="/kwacha-today" className="px-3 py-2 text-sm font-medium text-brand hover:text-fg">Kwacha Today</Link>
+        <nav aria-label="Main" className="hidden min-w-0 flex-1 items-center lg:flex">
+          <Link href="/kwacha-today" className="whitespace-nowrap px-3 py-2 text-sm font-medium text-brand hover:text-fg">Kwacha Today</Link>
           <Menu label="Products" wide>
             <div className="grid grid-cols-4 gap-4">
               {PRODUCTS.map((g) => (
@@ -55,8 +57,8 @@ export default function Navbar({ user, unread = 0, lang = "en" }: { user: { name
           </Menu>
           <Menu label="Solutions">{SOLUTIONS.map((i) => <Item key={i.href} i={i} />)}</Menu>
           <Menu label="Resources">{RESOURCES.map((i) => <Item key={i.href} i={i} />)}</Menu>
-          {PAYMENTS_ENABLED && <Link href="/pricing" className="px-3 py-2 text-sm text-muted hover:text-fg">Pricing</Link>}
-          <Link href="/market" className="px-3 py-2 text-sm text-muted hover:text-fg">Markets</Link>
+          {PAYMENTS_ENABLED && <Link href="/pricing" className="whitespace-nowrap px-3 py-2 text-sm text-muted hover:text-fg">Pricing</Link>}
+          <Link href="/market" className="hidden whitespace-nowrap px-3 py-2 text-sm text-muted hover:text-fg xl:inline">Markets</Link>
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <SearchPalette />
@@ -66,6 +68,7 @@ export default function Navbar({ user, unread = 0, lang = "en" }: { user: { name
               {unread > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-down px-1 text-[10px] font-bold text-white">{unread > 9 ? "9+" : unread}</span>}
             </Link>
           )}
+          <ThemeToggle />
           <A11yMenu lang={lang} />
         </div>
         <div className="hidden items-center gap-2 lg:flex">
