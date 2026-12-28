@@ -37,3 +37,19 @@ export async function changePassword(_: FormState, fd: FormData): Promise<FormSt
   await prisma.user.update({ where: { id: u.id }, data: { passwordHash: await hashPassword(pw) } });
   return { ok: "Password changed." };
 }
+
+export async function updateEmailPrefs(_: FormState, fd: FormData): Promise<FormState> {
+  const u = await requireUser();
+  await prisma.user.update({ where: { id: u.id }, data: { alertEmails: fd.get("alertEmails") === "on", weeklyDigest: fd.get("weeklyDigest") === "on" } });
+  revalidatePath("/profile");
+  revalidatePath("/watchlist");
+  return { ok: "Email settings saved." };
+}
+
+/** One-tap switch for the weekly summary, used on the watchlist page. */
+export async function setWeeklyDigest(on: boolean) {
+  const u = await requireUser();
+  await prisma.user.update({ where: { id: u.id }, data: { weeklyDigest: on } });
+  revalidatePath("/watchlist");
+  revalidatePath("/profile");
+}

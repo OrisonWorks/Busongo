@@ -173,3 +173,14 @@ export async function setMessageHandled(id: string, handled: boolean) {
   await prisma.contactMessage.update({ where: { id }, data: { handledAt: handled ? new Date() : null } });
   revalidatePath("/admin");
 }
+
+/** Send this week's digest, built for the admin's own account, to the admin's own address. */
+export async function sendTestDigestAction(): Promise<FormState> {
+  const a = await requireAdmin();
+  const { renderDigest } = await import("@/lib/email-send");
+  const { sendMail } = await import("@/lib/mail");
+  const e = await renderDigest(a.id);
+  const r = await sendMail(a.email, `[Test] ${e.subject}`, e.html);
+  if (!r.ok) return { error: "The mail service refused the message. Check RESEND_API_KEY and MAIL_FROM." };
+  return { ok: r.dev ? "No mail key is set, so the email was written to the server log instead of sent." : `Sent to ${a.email}.` };
+}

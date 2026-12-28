@@ -8,6 +8,8 @@ import { Card, Chg, PageHeader } from "@/components/ui";
 import { fmtDate, kwacha } from "@/lib/format";
 import { symbolOptions } from "@/lib/symbols";
 import { CRYPTO_ENABLED } from "@/config/features";
+import DigestToggle from "@/components/DigestToggle";
+import { mayEmail } from "@/lib/email-send";
 import { changePct, distanceToAlert, rangePosition, sparkPath } from "@/lib/watchlist";
 
 export const metadata = { title: "Watchlist" };
@@ -41,6 +43,11 @@ export default async function Page() {
           </select>
         </ActionForm>
       </Card>
+      {secs.length > 0 && (
+        <Card className="mt-4">
+          {mayEmail(u) ? <DigestToggle on={u.weeklyDigest} /> : <p className="text-sm text-muted">Want a weekly summary of these shares by email? <Link href="/profile#email" className="text-brand underline">Confirm your email address</Link> first.</p>}
+        </Card>
+      )}
       {secs.length === 0 ? (
         <Card className="mt-4">
           <div className="py-6 text-center">

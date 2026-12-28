@@ -5,7 +5,8 @@ import { PLANS } from "@/config/plans";
 import ActionForm from "@/components/ActionForm";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { fmt, fmtDate } from "@/lib/format";
-import { changePassword, updateProfile } from "./actions";
+import { changePassword, updateEmailPrefs, updateProfile } from "./actions";
+import { mayEmail } from "@/lib/email-send";
 import { accountUrl } from "@/lib/web3/near";
 import { profilePath } from "@/lib/handles";
 import { isWalletOnly } from "@/lib/web3/session";
@@ -42,6 +43,16 @@ export default async function Page() {
             <input name="current" type="password" placeholder="Current password" className="input" required />
             <input name="password" type="password" placeholder="New password" className="input" required />
           </ActionForm>}
+        </Card>
+        <Card title={<span id="email" className="scroll-mt-20">Emails</span>}>
+          {mayEmail(u) ? (
+            <ActionForm action={updateEmailPrefs} submit="Save email settings" className="space-y-3">
+              <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="alertEmails" defaultChecked={u.alertEmails} className="mt-0.5 h-4 w-4" /><span><b>Price alerts</b><span className="block text-muted">An email as soon as one of your alerts is reached, as well as the bell on the site.</span></span></label>
+              <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="weeklyDigest" defaultChecked={u.weeklyDigest} className="mt-0.5 h-4 w-4" /><span><b>Weekly summary</b><span className="block text-muted">Fridays after the market closes: how your watchlist did, alerts reached, the LASI, the kwacha and T-bill yields.</span></span></label>
+            </ActionForm>
+          ) : (
+            <p className="text-sm text-muted">{isWalletOnly(u) ? "This account signs in with a wallet and has no email address, so we can't send you emails." : <>Confirm your email address first; then you can choose alert emails and a weekly summary. <Link href="/verify-email" className="text-brand underline">Confirm email</Link></>}</p>
+          )}
         </Card>
       </div>
       {WEB3_ENABLED && (
