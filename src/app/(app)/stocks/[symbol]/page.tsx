@@ -14,6 +14,9 @@ import { pivots } from "@/lib/indicators";
 import { valuation } from "@/lib/fundamentals";
 import { dailyReturns, maxDrawdown, stats as cmpStats } from "@/lib/compare";
 import { CRYPTO_ENABLED } from "@/config/features";
+import { stockSummary } from "@/lib/stock-summary";
+import { daysBefore, valueOnOrBefore } from "@/lib/plain";
+import ListenButton from "@/components/ListenButton";
 
 export async function generateMetadata({ params }: { params: Promise<{ symbol: string }> }) {
   const s = await getSecurity((await params).symbol);
@@ -52,6 +55,33 @@ export default async function Page({ params }: { params: Promise<{ symbol: strin
     ["MACD", at({ ind: "macd" })], ["ADX(14)", at({ ind: "adx", period: 14 })], ["ATR(14)", at({ ind: "atr", period: 14 })], ["Supertrend", at({ ind: "supertrend", period: 10 })],
   ] as const;
   const base = crypto ? "/crypto" : "/stocks";
+  // Calendar-based changes: thinly traded shares skip many sessions, so counting bars would overstate the window.
+  const closes = bars.map((b) => ({ date: String(b.date).slice(0, 10), value: b.close }));
+  const lastDate = closes.at(-1)?.date;
+  const calRet = (rows: { date: string; value: number }[], days: number) => {
+    const end = rows.at(-1);
+    const then = end ? valueOnOrBefore(rows, daysBefore(end.date, days)) : null;
+    return end && then ? (end.value / then.value - 1) * 100 : null;
+  };
+  const lasiRows = lasi.map((r) => ({ date: String(r.date).slice(0, 10), value: r.value }));
+  const lasiLast = lasi.at(-1);
+  const recentValues = bars.slice(-60).map((b) => b.value).filter((x): x is number => x != null);
+  const plain = stockSummary({
+    symbol: sec.symbol,
+    close: last?.close ?? null,
+    date: last ? String(last.date).slice(0, 10) : null,
+    latestSession: crypto || !lasiLast ? null : String(lasiLast.date).slice(0, 10),
+    ret1m: calRet(closes, 30),
+    ret3m: crypto ? null : calRet(closes, 91),
+    lasi3m: crypto || !lastDate ? null : calRet(lasiRows.filter((r) => r.date <= lastDate), 91),
+    sma50: at({ ind: "sma", period: 50 }),
+    rsi: at({ ind: "rsi", period: 14 }),
+    lo: lo52,
+    hi: hi52,
+    avgValue: crypto || !recentValues.length ? null : recentValues.reduce((a, b) => a + b, 0) / recentValues.length,
+    sessions: bars.length,
+    currency: sec.currency,
+  });
   return (
     <div>
       <PageHeader
@@ -71,6 +101,14 @@ export default async function Page({ params }: { params: Promise<{ symbol: strin
         {fx ? <Stat label="Price in kwacha" value={fx.USDZMW && last ? `K${fmt(last.close * fx.USDZMW.value)}` : "—"} sub={fx.P2P_USDT_ZMW_BUY && last ? `P2P: K${fmt(last.close * fx.P2P_USDT_ZMW_BUY.value)} · BoZ K${fmt(fx.USDZMW?.value, 2)}/$` : `BoZ K${fmt(fx.USDZMW?.value, 2)}/$`} /> : null}
         {!fx && <Stat label={<><Glossed k="pe">P/E</Glossed> · <Glossed k="divyield">Div. yield</Glossed></>} value={`${fmt(v.pe, 1)} · ${fmt(v.divYield, 1)}%`} sub={funds[0] ? `FY${funds[0].fiscalYear}` : "No filings loaded"} />}
       </div>
+      <details className="card mt-4 p-4" open>
+        <summary className="cursor-pointer text-sm font-semibold">In plain words</summary>
+        <ul className="mt-2 space-y-1 text-sm text-muted">{plain.map((t) => <li key={t}>{t}</li>)}</ul>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <ListenButton text={plain.join(" ")} label="Listen" stopLabel="Stop" />
+          <span className="text-xs text-muted">Describes past prices only. It is not advice to buy or sell.</span>
+        </div>
+      </details>
       <Card className="mt-4" title="Price chart" action={<span className="text-xs text-muted">{crypto ? "Daily OHLC" : "Close-to-close candles"} · SMA 20 / 50</span>}>
         {bars.length > 1 ? <PriceChart bars={bars} overlays={[{ name: "SMA20", color: "#38bdf8", data: sma(20) }, { name: "SMA50", color: "#f59e0b", data: sma(50) }]} /> : <div className="py-20 text-center text-sm text-muted">Only {bars.length} session stored so far. The chart fills in as daily data accumulates.</div>}
       </Card>
