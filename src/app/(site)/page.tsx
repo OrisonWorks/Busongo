@@ -35,7 +35,7 @@ export default async function Home() {
           <div>
             <div className="mb-4 inline-flex rounded-full border border-line px-3 py-1 text-xs text-muted">Built for the Lusaka Securities Exchange 🇿🇲</div>
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight md:text-6xl">
-              {brand.tagline.split(" for ")[0]} <span className="bg-gradient-to-r from-emerald-400 to-amber-400 bg-clip-text text-transparent">for Zambian markets</span>
+              {brand.tagline.split(" for ")[0]} <span className="hero-gradient bg-gradient-to-r from-emerald-400 to-amber-400 bg-clip-text text-transparent">for Zambian markets</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted">
               Backtest ideas on LuSE stocks without code, screen fundamentals, follow every T-bill and GRZ bond auction, and get answers from an AI analyst. Built on LuSE and Bank of Zambia data.

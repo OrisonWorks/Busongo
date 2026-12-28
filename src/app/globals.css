@@ -37,14 +37,33 @@ html[data-theme="light"] {
   --line: #d8dfe9;
   --fg: #111827;
   --muted: #5b6577;
-  --brand: #0d9f6e;
+  --brand: #047857;
   --brand-2: #b45309;
-  --up: #15803d;
-  --down: #dc2626;
+  --up: #166534;
+  --down: #c81e1e;
 }
 html[data-theme="light"] .prose-dark p, html[data-theme="light"] .prose-dark li { color: #3d4757; }
 html[data-theme="light"] .prose-dark strong { color: var(--fg); }
 html[data-theme="light"] .btn-primary { color: #ffffff; }
+/* Theme switch: show the icon for the theme you'd switch to. */
+.theme-icon-sun { display: none; }
+html[data-theme="light"] .theme-icon-sun { display: block; }
+html[data-theme="light"] .theme-icon-moon { display: none; }
+/* Charts (Recharts) take their colours from the theme. */
+:root { --grid: #162036; }
+html[data-theme="light"] { --grid: #e3e8f0; }
+.recharts-cartesian-grid line { stroke: var(--grid); }
+.recharts-cartesian-axis-line, .recharts-cartesian-axis-tick-line { stroke: var(--line); }
+.recharts-cartesian-axis-tick-value, .recharts-legend-item-text { fill: var(--muted); }
+.recharts-reference-line line { stroke-opacity: 0.8; }
+/* Pale accent text is made for dark panels; darken it on light ones. */
+html[data-theme="light"] .text-slate-300 { color: #334155; }
+html[data-theme="light"] .text-emerald-300 { color: #047857; }
+html[data-theme="light"] .text-red-300 { color: #b91c1c; }
+html[data-theme="light"] .text-amber-200, html[data-theme="light"] .text-amber-300 { color: #92400e; }
+html[data-theme="light"] .text-sky-200, html[data-theme="light"] .text-sky-300 { color: #075985; }
+html[data-theme="light"] .bg-slate-500\/15 { background-color: rgb(100 116 139 / 0.14); }
+html[data-theme="light"] .hero-gradient { background-image: linear-gradient(to right, #059669, #b45309); }
 body { background: var(--bg); color: var(--fg); font-family: var(--font-sans), system-ui, sans-serif; }
 .num { font-variant-numeric: tabular-nums; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 0.875rem; min-width: 0; }
@@ -87,3 +106,8 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
 
 /* Links inside running text need more than colour to stand out (WCAG 1.4.1). */
 p a.text-brand:not(.btn), li a.text-brand:not(.btn) { text-decoration: underline; text-underline-offset: 2px; }
+/* Past rows (e.g. holidays already gone): muted text, not opacity, so contrast holds in both themes. */
+table.data tr.row-past td { color: var(--muted); }
+html[data-theme="light"] .bg-brand\/15 { background-color: rgb(4 120 87 / 0.08); }
+html[data-theme="light"] .bg-brand\/20 { background-color: rgb(4 120 87 / 0.1); }
+html[data-theme="light"] .bg-brand\/20.text-brand { color: #065f46; }

@@ -104,13 +104,13 @@ export default function SearchPalette() {
   return (
     <>
       {/* One search window; a wide button on desktop, an icon on phones. */}
-      <button type="button" onClick={show} aria-label="Search stocks and tools" className="grid h-9 w-9 place-items-center lg:hidden rounded-lg border border-line text-muted hover:text-fg">
+      <button type="button" onClick={show} aria-label="Search stocks and tools" className="grid h-9 w-9 place-items-center xl:hidden rounded-lg border border-line text-muted hover:text-fg">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       </button>
-      <button type="button" onClick={show} className="hidden h-9 w-44 items-center gap-2 whitespace-nowrap rounded-lg border border-line bg-panel px-3 text-sm text-muted hover:border-brand/40 hover:text-fg lg:flex xl:w-60">
+      <button type="button" onClick={show} className="hidden h-9 w-36 items-center gap-2 whitespace-nowrap rounded-lg border border-line bg-panel px-3 text-sm text-muted hover:border-brand/40 hover:text-fg xl:flex 2xl:w-60">
           <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <span className="flex-1 truncate text-left">Search…</span>
-          <kbd className="hidden rounded border border-line px-1.5 text-[11px] xl:inline">Ctrl K</kbd>
+          <kbd className="hidden rounded border border-line px-1.5 text-[11px] 2xl:inline">Ctrl K</kbd>
       </button>
       {open && createPortal(
         <div className="fixed inset-0 z-[60] flex items-start justify-center bg-black/60 px-3 pt-[10vh] backdrop-blur-sm" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
