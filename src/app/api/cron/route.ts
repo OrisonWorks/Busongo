@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { ingestBoz } from "@/lib/ingest/boz";
 import { ingestCrypto } from "@/lib/ingest/crypto";
 import { evaluateAlerts } from "@/lib/alerts";
+import { sendDigests } from "@/lib/email-send";
 import { generateBrief } from "@/lib/brief";
 import { ingestP2P } from "@/lib/ingest/p2p";
 import { ingestStableYields } from "@/lib/ingest/defi";
@@ -21,5 +22,7 @@ export async function GET(req: Request) {
     catch (e) { out[k] = String(e); await prisma.ingestRun.update({ where: { id: run.id }, data: { status: "error", message: String(e).slice(0, 1000), endedAt: new Date() } }); }
   }
   out.alerts = await evaluateAlerts();
+  // Fridays only; once per user per week (see digestDue).
+  out.digest = await sendDigests().catch((e) => String(e));
   return NextResponse.json(out);
 }

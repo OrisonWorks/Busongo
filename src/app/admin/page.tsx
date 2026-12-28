@@ -76,6 +76,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <PageHeader title="Admin" subtitle={PAYMENTS_ENABLED ? "Data ingestion, imports, users and payments." : "LuSE uploads, data ingestion, imports and users."} />
       <nav aria-label="Admin sections" className="mb-4 flex flex-wrap gap-2 text-sm">
         {[["#health", `Data health${problems ? ` (${problems})` : ""}`], ["#luse", "LuSE paste"], ["#ingestion", "Ingestion"], ["#imports", "Imports"], ["#actions", "Corporate actions"], ["#users", "Users"], ["#messages", `Messages${openMsgs ? ` (${openMsgs})` : ""}`]].map(([h, l]) => <a key={h} href={h} className="rounded-full border border-line px-3 py-1 hover:border-brand">{l}</a>)}
+        <Link href="/admin/email" className="rounded-full border border-line px-3 py-1">Emails</Link>
         <Link href="/admin/review" className="rounded-full border border-brand px-3 py-1 text-brand">Review AI writing{uncheckedBriefs + sensWaiting ? ` (${[uncheckedBriefs && `${uncheckedBriefs} brief${uncheckedBriefs === 1 ? "" : "s"} to check`, sensWaiting && `${sensWaiting} SENS waiting`].filter(Boolean).join(" · ")})` : ""}</Link>
       </nav>
       <div className="grid gap-3 sm:grid-cols-4">

@@ -1,4 +1,5 @@
 import { prisma } from "./db";
+import { sendAlertEmail } from "./email-send";
 
 export const ALERT_METRICS = [
   { id: "close", label: "Closing price" },
@@ -20,7 +21,7 @@ export function alertMessage(symbol: string, metric: string, op: string, thresho
 }
 
 export async function evaluateAlerts() {
-  const alerts = await prisma.alert.findMany({ where: { active: true }, include: { security: true } });
+  const alerts = await prisma.alert.findMany({ where: { active: true }, include: { security: true, user: { select: { id: true, email: true, emailVerified: true, alertEmails: true } } } });
   let fired = 0;
   for (const a of alerts) {
     const bars = await prisma.priceBar.findMany({ where: { securityId: a.securityId }, orderBy: { date: "desc" }, take: 2 });
@@ -45,6 +46,7 @@ export async function evaluateAlerts() {
         },
       }),
     ]);
+    await sendAlertEmail(a.user, a.security.symbol, alertMessage(a.security.symbol, a.metric, a.operator, a.threshold, v, b.date.toISOString().slice(0, 10)));
   }
   return fired;
 }

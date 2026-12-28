@@ -241,6 +241,11 @@ model User {
   verifyExpires DateTime?
   /// Bumped to revoke every existing login session (e.g. on password reset).
   sessionVersion Int      @default(0)
+  /// Email the user when one of their price alerts fires (only to a confirmed, non-wallet address).
+  alertEmails   Boolean   @default(true)
+  /// Friday summary of the user's watchlist and the market. Opt-in.
+  weeklyDigest  Boolean   @default(false)
+  digestSentAt  DateTime?
   createdAt     DateTime  @default(now())
   strategies    Strategy[]
   backtests     BacktestRun[]
